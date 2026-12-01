@@ -12,7 +12,9 @@
     <div class="alert alert-error" role="alert">
       <span class="material-icons" aria-hidden="true">error_outline</span>
       <span>{{ error() }}</span>
-      <button class="alert-back" (click)="goBack()">{{ 'employee.detail.goBack' | translate }}</button>
+      <button class="alert-back" (click)="goBack()">
+        {{ 'employee.detail.goBack' | translate }}
+      </button>
     </div>
   }
 
@@ -23,7 +25,12 @@
       <div class="profile-card">
         <!-- Back button -->
         @if (!selfMode()) {
-          <button class="back-btn" type="button" [attr.aria-label]="'employee.detail.goBack' | translate" (click)="goBack()">
+          <button
+            class="back-btn"
+            type="button"
+            [attr.aria-label]="'employee.detail.goBack' | translate"
+            (click)="goBack()"
+          >
             <span class="material-icons mirror-rtl" aria-hidden="true">arrow_back</span>
           </button>
         }
@@ -39,7 +46,13 @@
           />
 
           <div class="profile-info">
-            <h1 class="profile-name">{{ employee()!.fullNameEn }}</h1>
+            <div class="name-row">
+              <h1 class="profile-name">{{ employee()!.fullNameEn }}</h1>
+              <span class="status-badge" [class]="getStatusClass(employee()!.employmentStatus)">
+                <span class="status-dot"></span>
+                {{ 'common.enums.employmentStatus.' + employee()!.employmentStatus | translate }}
+              </span>
+            </div>
             <div class="profile-meta">
               <span class="emp-code">{{ employee()!.employeeCode }}</span>
               @if (employee()!.designationTitle) {
@@ -59,12 +72,8 @@
           </div>
         </div>
 
-        <!-- Status + actions -->
+        <!-- Actions -->
         <div class="profile-actions">
-          <span class="status-badge" [class]="getStatusClass(employee()!.employmentStatus)">
-            <span class="status-dot"></span>
-            {{ 'common.enums.employmentStatus.' + employee()!.employmentStatus | translate }}
-          </span>
           @if (employee()!.isActive && !selfMode()) {
             <button class="btn-edit" (click)="editEmployee()">
               <span class="material-icons" aria-hidden="true">edit</span>
@@ -115,6 +124,7 @@
       <!-- ── Tab bar ─────────────────────────────────────── -->
       <div
         class="detail-tabs"
+        [class.compact]="visibleTabs().length > 7"
         role="tablist"
         [attr.aria-label]="'employee.detail.tabsLabel' | translate"
         (keydown)="onTabKeydown($event)"
@@ -131,7 +141,9 @@
             [attr.tabindex]="activeDetailTab() === tab.id ? 0 : -1"
             [attr.aria-disabled]="lockedTabs().has(tab.id) ? 'true' : null"
             [attr.aria-describedby]="lockedTabs().has(tab.id) ? 'tab-locked-reason' : null"
-            [attr.title]="lockedTabs().has(tab.id) ? ('employee.detail.tabLocked' | translate) : null"
+            [attr.title]="
+              lockedTabs().has(tab.id) ? ('employee.detail.tabLocked' | translate) : null
+            "
             (click)="openTab(tab.id)"
           >
             <span class="material-icons" aria-hidden="true">{{ tab.icon }}</span>
@@ -140,7 +152,9 @@
         }
       </div>
       <!-- end tab bar -->
-      <span id="tab-locked-reason" class="sr-only">{{ 'employee.detail.tabLocked' | translate }}</span>
+      <span id="tab-locked-reason" class="sr-only">{{
+        'employee.detail.tabLocked' | translate
+      }}</span>
 
       <!-- ── Profile tab ─────────────────────────────────── -->
       @if (activeDetailTab() === 'profile') {
@@ -158,11 +172,15 @@
             </div>
             <div class="card-body">
               <div class="info-row">
-                <span class="info-label">{{ 'employee.detail.fields.fullNameEn' | translate }}</span>
+                <span class="info-label">{{
+                  'employee.detail.fields.fullNameEn' | translate
+                }}</span>
                 <span class="info-value">{{ getValue(employee()!.fullNameEn) }}</span>
               </div>
               <div class="info-row">
-                <span class="info-label">{{ 'employee.detail.fields.fullNameAr' | translate }}</span>
+                <span class="info-label">{{
+                  'employee.detail.fields.fullNameAr' | translate
+                }}</span>
                 <span class="info-value arabic">{{ getValue(employee()!.fullNameAr) }}</span>
               </div>
               <div class="info-row">
@@ -181,7 +199,9 @@
               }
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.gender' | translate }}</span>
-                <span class="info-value">{{ 'common.enums.gender.' + employee()!.gender | translate }}</span>
+                <span class="info-value">{{
+                  'common.enums.gender.' + employee()!.gender | translate
+                }}</span>
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.bloodGroup' | translate }}</span>
@@ -189,7 +209,11 @@
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.maritalStatus' | translate }}</span>
-                <span class="info-value">{{ employee()!.maritalStatus ? ('common.enums.maritalStatus.' + employee()!.maritalStatus | translate) : '—' }}</span>
+                <span class="info-value">{{
+                  employee()!.maritalStatus
+                    ? ('common.enums.maritalStatus.' + employee()!.maritalStatus | translate)
+                    : '—'
+                }}</span>
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.nationality' | translate }}</span>
@@ -223,11 +247,15 @@
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.workPhone' | translate }}</span>
-                <span class="info-value"><bdi>{{ getValue(employee()!.workPhone) }}</bdi></span>
+                <span class="info-value"
+                  ><bdi>{{ getValue(employee()!.workPhone) }}</bdi></span
+                >
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.personalPhone' | translate }}</span>
-                <span class="info-value"><bdi>{{ getValue(employee()!.personalPhone) }}</bdi></span>
+                <span class="info-value"
+                  ><bdi>{{ getValue(employee()!.personalPhone) }}</bdi></span
+                >
               </div>
             </div>
           </div>
@@ -314,7 +342,10 @@
               <div class="info-row">
                 <span class="info-label">{{ 'common.active' | translate }}</span>
                 <span class="info-value">
-                  {{ (employee()!.isActive ? 'employee.detail.yes' : 'employee.detail.no') | translate }}
+                  {{
+                    (employee()!.isActive ? 'employee.detail.yes' : 'employee.detail.no')
+                      | translate
+                  }}
                 </span>
               </div>
             </div>
@@ -415,7 +446,9 @@
             [attr.aria-describedby]="canContinue() ? null : 'continue-blocked'"
             (click)="goToNextTab()"
           >
-            <span>{{ 'employee.detail.continueTo' | translate: { tab: (next.labelKey | translate) } }}</span>
+            <span>{{
+              'employee.detail.continueTo' | translate: { tab: (next.labelKey | translate) }
+            }}</span>
             <span class="material-icons mirror-rtl" aria-hidden="true">arrow_forward</span>
           </button>
         </div>
@@ -435,11 +468,22 @@
           cdkTrapFocus
           cdkTrapFocusAutoCapture
         >
-          <div class="confirm-icon" [class.icon-warn]="employee()!.isActive" [class.icon-info]="!employee()!.isActive">
-            <span class="material-icons" aria-hidden="true">{{ employee()!.isActive ? 'block' : 'check_circle' }}</span>
+          <div
+            class="confirm-icon"
+            [class.icon-warn]="employee()!.isActive"
+            [class.icon-info]="!employee()!.isActive"
+          >
+            <span class="material-icons" aria-hidden="true">{{
+              employee()!.isActive ? 'block' : 'check_circle'
+            }}</span>
           </div>
           <h3 id="confirm-toggle-title" class="confirm-title">
-            {{ (employee()!.isActive ? 'employee.detail.confirm.deactivateTitle' : 'employee.detail.confirm.reactivateTitle') | translate }}
+            {{
+              (employee()!.isActive
+                ? 'employee.detail.confirm.deactivateTitle'
+                : 'employee.detail.confirm.reactivateTitle'
+              ) | translate
+            }}
           </h3>
           <p class="confirm-msg">
             <strong>{{ employee()!.fullNameEn }}</strong>
@@ -462,7 +506,9 @@
               >
                 <option value="">{{ 'employee.detail.confirm.exitStatusNone' | translate }}</option>
                 @for (s of exitStatuses; track s) {
-                  <option [value]="s">{{ 'common.enums.employmentStatus.' + s | translate }}</option>
+                  <option [value]="s">
+                    {{ 'common.enums.employmentStatus.' + s | translate }}
+                  </option>
                 }
               </select>
             </div>
@@ -481,7 +527,14 @@
               [disabled]="confirmBusy()"
               (click)="confirmToggle()"
             >
-              {{ confirmBusy() ? ('employee.detail.confirm.pleaseWait' | translate) : ((employee()!.isActive ? 'employee.detail.deactivateAction' : 'employee.detail.reactivateAction') | translate) }}
+              {{
+                confirmBusy()
+                  ? ('employee.detail.confirm.pleaseWait' | translate)
+                  : ((employee()!.isActive
+                      ? 'employee.detail.deactivateAction'
+                      : 'employee.detail.reactivateAction'
+                    ) | translate)
+              }}
             </button>
           </div>
         </div>
@@ -542,7 +595,10 @@
             <p id="reset-password-hint" class="reset-hint">
               {{ 'auth.changePassword.policyHint' | translate: { count: passwordMinLength } }}
             </p>
-            @if (resetForm.controls.temporaryPassword.touched && resetForm.controls.temporaryPassword.invalid) {
+            @if (
+              resetForm.controls.temporaryPassword.touched &&
+              resetForm.controls.temporaryPassword.invalid
+            ) {
               <p class="confirm-error" role="alert">{{ resetPasswordError() }}</p>
             }
           </form>
@@ -551,7 +607,12 @@
             <p class="confirm-error" role="alert">{{ resetError() }}</p>
           }
           <div class="confirm-actions">
-            <button class="btn-cancel" type="button" [disabled]="resetBusy()" (click)="cancelReset()">
+            <button
+              class="btn-cancel"
+              type="button"
+              [disabled]="resetBusy()"
+              (click)="cancelReset()"
+            >
               {{ 'common.cancel' | translate }}
             </button>
             <button
@@ -563,7 +624,8 @@
               {{
                 (resetBusy()
                   ? 'employee.detail.resetPassword.submitting'
-                  : 'employee.detail.resetPassword.submit') | translate
+                  : 'employee.detail.resetPassword.submit'
+                ) | translate
               }}
             </button>
           </div>

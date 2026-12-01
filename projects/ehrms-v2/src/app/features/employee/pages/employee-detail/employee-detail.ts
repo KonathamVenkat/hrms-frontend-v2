@@ -131,8 +131,8 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
   selfMode = signal(false);
   /**
    * Job details, bank accounts and documents stay with HR, so an employee sees only the rest: their own addresses,
-   * identity, family, qualifications and experience, which they fill in and edit themself (the backend allows it for
-   * their own record only).
+   * family, qualifications and experience, which they fill in and edit themself (the backend allows it for their own
+   * record only), and their identity details, which they read but only an HR_ADMIN changes.
    */
   private readonly isHr = this.auth.hasAnyRole(...HR_ROLES);
   private readonly selfTabs: readonly DetailTab[] = [
@@ -171,11 +171,11 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
   private isExempt(tab: DetailTab): boolean {
     switch (tab) {
       case 'job':
+      case 'identity':
       case 'bank':
       case 'documents':
         return !this.isHrAdmin(); // only an HR_ADMIN can add these, so nobody else is held up by them
       case 'addresses':
-      case 'identity':
       case 'family':
       case 'qualifications':
       case 'experience':
@@ -263,7 +263,8 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
   readonly canContinue = computed(() => this.requirementMet()[this.activeDetailTab()]);
   /** An HR_ADMIN edits anyone's records; everyone else edits only their own (on "My profile"). */
   readonly canEditRecords = computed(() => this.isHrAdmin() || this.selfMode());
-  readonly identityReadOnly = computed(() => !this.canEditRecords());
+  /** Identity numbers feed payroll and legal records: only an HR_ADMIN changes them, also on their own profile. */
+  readonly identityReadOnly = computed(() => !this.isHrAdmin());
 
   // ── Deactivate / Reactivate (HR_ADMIN only) ────────────────
   isHrAdmin = signal(false);

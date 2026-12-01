@@ -134,9 +134,25 @@ describe('EmployeeDetail as "My profile"', () => {
       'detail-tab-qualifications',
       'detail-tab-experience',
     ]);
-    // An employee fills in and edits their own details, so nothing on their profile is read-only.
-    expect(component.identityReadOnly()).toBe(false);
+    // An employee fills in and edits their own details, except the identity numbers: only HR_ADMIN changes those.
+    expect(component.identityReadOnly()).toBe(true);
     expect(component.canEditRecords()).toBe(true);
+  });
+
+  it('shows an HR_MANAGER their own identity details read-only too', () => {
+    const { component } = setup({ self: true, role: 'HR_MANAGER' });
+
+    expect(component.identityReadOnly()).toBe(true);
+  });
+
+  it('never holds an employee up on the identity tab, which only HR_ADMIN fills in', () => {
+    const { component } = setup({
+      self: true,
+      role: 'EMPLOYEE',
+      completeness: { ...NOTHING_SAVED, addresses: true },
+    });
+
+    expect(component.lockedTabs().has('family')).toBe(false);
   });
 
   it('shows every tab to an HR user viewing their own profile, but still no HR actions', () => {
