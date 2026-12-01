@@ -2,7 +2,12 @@
 <div class="form-page">
   <!-- ── Header ──────────────────────────────────────────── -->
   <div class="page-header">
-    <button type="button" class="back-btn" [attr.aria-label]="'common.cancel' | translate" (click)="cancel()">
+    <button
+      type="button"
+      class="back-btn"
+      [attr.aria-label]="'common.cancel' | translate"
+      (click)="cancel()"
+    >
       <span class="material-icons mirror-rtl" aria-hidden="true">arrow_back</span>
     </button>
     <div>
@@ -37,7 +42,9 @@
   @if (success()) {
     <div class="alert alert-success" role="status">
       <span class="material-icons" aria-hidden="true">check_circle</span>
-      <span>{{ (isEdit() ? 'employee.form.successUpdate' : 'employee.form.successCreate') | translate }}</span>
+      <span>{{
+        (isEdit() ? 'employee.form.successUpdate' : 'employee.form.successCreate') | translate
+      }}</span>
     </div>
   }
 
@@ -54,15 +61,28 @@
         <div class="card-body">
           <div class="field-row">
             <div class="field">
-              <label for="ef-first-name">{{ 'employee.form.firstName' | translate }} <span class="req">*</span></label>
-              <input id="ef-first-name" formControlName="firstName" [placeholder]="'employee.form.placeholders.firstName' | translate" />
+              <label for="ef-first-name"
+                >{{ 'employee.form.firstName' | translate }} <span class="req">*</span></label
+              >
+              <input
+                id="ef-first-name"
+                formControlName="firstName"
+                [placeholder]="'employee.form.placeholders.firstName' | translate"
+              />
               @if (isInvalid('firstName')) {
                 <span class="field-error" id="fe-firstName">{{ getError('firstName') }}</span>
               }
             </div>
             <div class="field">
-              <label for="ef-first-name-ar">{{ 'employee.form.firstNameAr' | translate }} <span class="req">*</span></label>
-              <input id="ef-first-name-ar" formControlName="firstNameAr" [placeholder]="'employee.form.placeholders.firstNameAr' | translate" dir="rtl" />
+              <label for="ef-first-name-ar"
+                >{{ 'employee.form.firstNameAr' | translate }} <span class="req">*</span></label
+              >
+              <input
+                id="ef-first-name-ar"
+                formControlName="firstNameAr"
+                [placeholder]="'employee.form.placeholders.firstNameAr' | translate"
+                dir="rtl"
+              />
               @if (isInvalid('firstNameAr')) {
                 <span class="field-error" id="fe-firstNameAr">{{ getError('firstNameAr') }}</span>
               }
@@ -72,25 +92,53 @@
           <div class="field-row">
             <div class="field">
               <label for="ef-middle-name">{{ 'employee.form.middleName' | translate }}</label>
-              <input id="ef-middle-name" formControlName="middleName" [placeholder]="'employee.form.placeholders.middleName' | translate" />
+              <input
+                id="ef-middle-name"
+                formControlName="middleName"
+                [placeholder]="'employee.form.placeholders.middleName' | translate"
+              />
+              @if (isInvalid('middleName')) {
+                <span class="field-error" id="fe-middleName">{{ getError('middleName') }}</span>
+              }
             </div>
             <div class="field">
               <label for="ef-middle-name-ar">{{ 'employee.form.middleNameAr' | translate }}</label>
-              <input id="ef-middle-name-ar" formControlName="middleNameAr" [placeholder]="'employee.form.placeholders.middleNameAr' | translate" dir="rtl" />
+              <input
+                id="ef-middle-name-ar"
+                formControlName="middleNameAr"
+                [placeholder]="'employee.form.placeholders.middleNameAr' | translate"
+                dir="rtl"
+              />
+              @if (isInvalid('middleNameAr')) {
+                <span class="field-error" id="fe-middleNameAr">{{ getError('middleNameAr') }}</span>
+              }
             </div>
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="ef-last-name">{{ 'employee.form.lastName' | translate }} <span class="req">*</span></label>
-              <input id="ef-last-name" formControlName="lastName" [placeholder]="'employee.form.placeholders.lastName' | translate" />
+              <label for="ef-last-name"
+                >{{ 'employee.form.lastName' | translate }} <span class="req">*</span></label
+              >
+              <input
+                id="ef-last-name"
+                formControlName="lastName"
+                [placeholder]="'employee.form.placeholders.lastName' | translate"
+              />
               @if (isInvalid('lastName')) {
                 <span class="field-error" id="fe-lastName">{{ getError('lastName') }}</span>
               }
             </div>
             <div class="field">
-              <label for="ef-last-name-ar">{{ 'employee.form.lastNameAr' | translate }} <span class="req">*</span></label>
-              <input id="ef-last-name-ar" formControlName="lastNameAr" [placeholder]="'employee.form.placeholders.lastNameAr' | translate" dir="rtl" />
+              <label for="ef-last-name-ar"
+                >{{ 'employee.form.lastNameAr' | translate }} <span class="req">*</span></label
+              >
+              <input
+                id="ef-last-name-ar"
+                formControlName="lastNameAr"
+                [placeholder]="'employee.form.placeholders.lastNameAr' | translate"
+                dir="rtl"
+              />
               @if (isInvalid('lastNameAr')) {
                 <span class="field-error" id="fe-lastNameAr">{{ getError('lastNameAr') }}</span>
               }
@@ -100,24 +148,48 @@
           <div class="field-row">
             <div class="field">
               <label for="ef-fourth-name">{{ 'employee.form.fourthName' | translate }}</label>
-              <input id="ef-fourth-name" formControlName="fourthName" [placeholder]="'employee.form.placeholders.fourthName' | translate" />
+              <input
+                id="ef-fourth-name"
+                formControlName="fourthName"
+                [placeholder]="'employee.form.placeholders.fourthName' | translate"
+              />
+              @if (isInvalid('fourthName')) {
+                <span class="field-error" id="fe-fourthName">{{ getError('fourthName') }}</span>
+              }
             </div>
             <div class="field">
               <label for="ef-fourth-name-ar">{{ 'employee.form.fourthNameAr' | translate }}</label>
-              <input id="ef-fourth-name-ar" formControlName="fourthNameAr" [placeholder]="'employee.form.placeholders.fourthNameAr' | translate" dir="rtl" />
+              <input
+                id="ef-fourth-name-ar"
+                formControlName="fourthNameAr"
+                [placeholder]="'employee.form.placeholders.fourthNameAr' | translate"
+                dir="rtl"
+              />
+              @if (isInvalid('fourthNameAr')) {
+                <span class="field-error" id="fe-fourthNameAr">{{ getError('fourthNameAr') }}</span>
+              }
             </div>
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="ef-date-of-birth">{{ 'employee.form.dateOfBirth' | translate }} <span class="req">*</span></label>
-              <app-date-input inputId="ef-date-of-birth" startView="multi-year" [startYearsAgo]="30" formControlName="dateOfBirth" />
+              <label for="ef-date-of-birth"
+                >{{ 'employee.form.dateOfBirth' | translate }} <span class="req">*</span></label
+              >
+              <app-date-input
+                inputId="ef-date-of-birth"
+                startView="multi-year"
+                [startYearsAgo]="30"
+                formControlName="dateOfBirth"
+              />
               @if (isInvalid('dateOfBirth')) {
                 <span class="field-error" id="fe-dateOfBirth">{{ getError('dateOfBirth') }}</span>
               }
             </div>
             <div class="field">
-              <label for="ef-gender">{{ 'employee.form.gender' | translate }} <span class="req">*</span></label>
+              <label for="ef-gender"
+                >{{ 'employee.form.gender' | translate }} <span class="req">*</span></label
+              >
               <select id="ef-gender" formControlName="gender">
                 <option value="">{{ 'employee.form.selectGender' | translate }}</option>
                 @for (g of genders; track g) {
@@ -133,15 +205,29 @@
           <div class="field-row">
             <div class="field">
               <label for="ef-place-of-birth">{{ 'employee.form.placeOfBirth' | translate }}</label>
-              <input id="ef-place-of-birth" formControlName="placeOfBirth" maxlength="200" [placeholder]="'employee.form.placeholders.placeOfBirth' | translate" />
+              <input
+                id="ef-place-of-birth"
+                formControlName="placeOfBirth"
+                maxlength="200"
+                [placeholder]="'employee.form.placeholders.placeOfBirth' | translate"
+              />
             </div>
           </div>
 
           <div class="field-row">
             <div class="field">
               <label for="ef-notes">{{ 'employee.form.notes' | translate }}</label>
-              <textarea id="ef-notes" formControlName="notes" rows="3" maxlength="1000" aria-describedby="ef-notes-hint" [placeholder]="'employee.form.placeholders.notes' | translate"></textarea>
-              <span class="field-hint" id="ef-notes-hint">{{ 'employee.form.notesHint' | translate }}</span>
+              <textarea
+                id="ef-notes"
+                formControlName="notes"
+                rows="3"
+                maxlength="1000"
+                aria-describedby="ef-notes-hint"
+                [placeholder]="'employee.form.placeholders.notes' | translate"
+              ></textarea>
+              <span class="field-hint" id="ef-notes-hint">{{
+                'employee.form.notesHint' | translate
+              }}</span>
             </div>
           </div>
 
@@ -169,7 +255,7 @@
           <div class="field-row">
             <div class="field">
               <label for="ef-nationality">{{ 'employee.form.nationality' | translate }}</label>
-              <select id="ef-nationality" formControlName="nationality">
+              <select id="ef-nationality" formControlName="nationalityId">
                 <option value="">{{ 'employee.form.selectNationality' | translate }}</option>
                 @for (n of nationalityOptions(); track n.value) {
                   <option [value]="n.value">{{ n.label }}</option>
@@ -178,7 +264,7 @@
             </div>
             <div class="field">
               <label for="ef-religion">{{ 'employee.form.religion' | translate }}</label>
-              <select id="ef-religion" formControlName="religion">
+              <select id="ef-religion" formControlName="religionId">
                 <option value="">{{ 'employee.form.selectReligion' | translate }}</option>
                 @for (r of religionOptions(); track r.value) {
                   <option [value]="r.value">{{ r.label }}</option>
@@ -207,18 +293,22 @@
                 <span class="material-icons readonly-icon" aria-hidden="true">lock</span>
                 <span class="readonly-value">{{ workEmailReadOnly() }}</span>
               </div>
-              <span class="field-hint">{{ 'employee.form.workEmailCannotChange' | translate }}</span>
+              <span class="field-hint">{{
+                'employee.form.workEmailCannotChange' | translate
+              }}</span>
             } @else {
               <div class="readonly-field">
                 <span class="material-icons readonly-icon" aria-hidden="true">auto_awesome</span>
-                <span class="readonly-value">{{ 'employee.form.workEmailAutoGen' | translate }}</span>
+                <span class="readonly-value">{{
+                  'employee.form.workEmailAutoGen' | translate
+                }}</span>
               </div>
               <span class="field-hint">{{ 'employee.form.workEmailAutoGenHint' | translate }}</span>
             }
           </div>
 
           <div class="field">
-            <label for="ef-personal-email">{{ 'employee.form.personalEmail' | translate }} <span class="req">*</span></label>
+            <label for="ef-personal-email">{{ 'employee.form.personalEmail' | translate }}</label>
             <input
               id="ef-personal-email"
               type="email"
@@ -233,11 +323,29 @@
           <div class="field-row">
             <div class="field">
               <label for="ef-personal-phone">{{ 'employee.form.personalPhone' | translate }}</label>
-              <input id="ef-personal-phone" type="tel" formControlName="personalPhone" [placeholder]="'employee.form.placeholders.personalPhone' | translate" />
+              <input
+                id="ef-personal-phone"
+                type="tel"
+                formControlName="personalPhone"
+                [placeholder]="'employee.form.placeholders.personalPhone' | translate"
+              />
+              @if (isInvalid('personalPhone')) {
+                <span class="field-error" id="fe-personalPhone">{{
+                  getError('personalPhone')
+                }}</span>
+              }
             </div>
             <div class="field">
               <label for="ef-work-phone">{{ 'employee.form.workPhone' | translate }}</label>
-              <input id="ef-work-phone" type="tel" formControlName="workPhone" [placeholder]="'employee.form.placeholders.workPhone' | translate" />
+              <input
+                id="ef-work-phone"
+                type="tel"
+                formControlName="workPhone"
+                [placeholder]="'employee.form.placeholders.workPhone' | translate"
+              />
+              @if (isInvalid('workPhone')) {
+                <span class="field-error" id="fe-workPhone">{{ getError('workPhone') }}</span>
+              }
             </div>
           </div>
         </div>
@@ -298,7 +406,9 @@
             -->
           <div class="field-row">
             <div class="field">
-              <label for="ef-employment-type">{{ 'employee.form.employmentType' | translate }} <span class="req">*</span></label>
+              <label for="ef-employment-type"
+                >{{ 'employee.form.employmentType' | translate }} <span class="req">*</span></label
+              >
               <select id="ef-employment-type" formControlName="employmentType">
                 @for (t of empTypes; track t) {
                   <option [value]="t">{{ 'common.enums.employmentType.' + t | translate }}</option>
@@ -306,10 +416,15 @@
               </select>
             </div>
             <div class="field">
-              <label for="ef-employment-status">{{ 'employee.form.employmentStatus' | translate }} <span class="req">*</span></label>
+              <label for="ef-employment-status"
+                >{{ 'employee.form.employmentStatus' | translate }}
+                <span class="req">*</span></label
+              >
               <select id="ef-employment-status" formControlName="employmentStatus">
                 @for (s of statusOptions; track s) {
-                  <option [value]="s">{{ 'common.enums.employmentStatus.' + s | translate }}</option>
+                  <option [value]="s">
+                    {{ 'common.enums.employmentStatus.' + s | translate }}
+                  </option>
                 }
               </select>
             </div>
@@ -317,24 +432,46 @@
 
           <div class="field-row">
             <div class="field">
-              <label for="ef-hire-date">{{ 'employee.form.hireDate' | translate }} <span class="req">*</span></label>
-              <app-date-input inputId="ef-hire-date" startView="multi-year" formControlName="hireDate" />
+              <label for="ef-hire-date"
+                >{{ 'employee.form.hireDate' | translate }} <span class="req">*</span></label
+              >
+              <app-date-input
+                inputId="ef-hire-date"
+                startView="multi-year"
+                formControlName="hireDate"
+              />
               @if (isInvalid('hireDate')) {
                 <span class="field-error" id="fe-hireDate">{{ getError('hireDate') }}</span>
               }
             </div>
             <div class="field">
-              <label for="ef-probation-end-date">{{ 'employee.form.probationEndDate' | translate }}</label>
-              <app-date-input inputId="ef-probation-end-date" startView="multi-year" formControlName="probationEndDate" />
+              <label for="ef-probation-end-date">{{
+                'employee.form.probationEndDate' | translate
+              }}</label>
+              <app-date-input
+                inputId="ef-probation-end-date"
+                startView="multi-year"
+                formControlName="probationEndDate"
+              />
               @if (isInvalid('probationEndDate')) {
-                <span class="field-error" id="fe-probationEndDate">{{ getError('probationEndDate') }}</span>
+                <span class="field-error" id="fe-probationEndDate">{{
+                  getError('probationEndDate')
+                }}</span>
               }
             </div>
             <div class="field">
-              <label for="ef-confirmation-date">{{ 'employee.form.confirmationDate' | translate }}</label>
-              <app-date-input inputId="ef-confirmation-date" startView="multi-year" formControlName="confirmationDate" />
+              <label for="ef-confirmation-date">{{
+                'employee.form.confirmationDate' | translate
+              }}</label>
+              <app-date-input
+                inputId="ef-confirmation-date"
+                startView="multi-year"
+                formControlName="confirmationDate"
+              />
               @if (isInvalid('confirmationDate')) {
-                <span class="field-error" id="fe-confirmationDate">{{ getError('confirmationDate') }}</span>
+                <span class="field-error" id="fe-confirmationDate">{{
+                  getError('confirmationDate')
+                }}</span>
               }
             </div>
           </div>
@@ -359,7 +496,9 @@
           <div class="field-row">
             <!-- Role — editable on create; on edit, HR_ADMIN only -->
             <div class="field">
-              <label for="ef-role">{{ 'employee.form.role' | translate }} <span class="req">*</span></label>
+              <label for="ef-role"
+                >{{ 'employee.form.role' | translate }} <span class="req">*</span></label
+              >
               <select id="ef-role" formControlName="role">
                 @for (r of roles; track r) {
                   <option [value]="r">{{ 'common.enums.role.' + r | translate }}</option>
@@ -369,7 +508,12 @@
                 <span class="field-hint">{{ 'employee.form.noLoginHint' | translate }}</span>
               } @else if (!isHrAdmin()) {
                 <span class="field-hint">
-                  {{ (isEdit() ? 'employee.form.roleHrAdminOnlyHint' : 'employee.form.roleCreateHrAdminOnlyHint') | translate }}
+                  {{
+                    (isEdit()
+                      ? 'employee.form.roleHrAdminOnlyHint'
+                      : 'employee.form.roleCreateHrAdminOnlyHint'
+                    ) | translate
+                  }}
                 </span>
               }
             </div>
@@ -377,7 +521,9 @@
             <!-- Username — create only -->
             @if (!isEdit()) {
               <div class="field">
-                <label for="ef-username">{{ 'employee.form.username' | translate }} <span class="req">*</span></label>
+                <label for="ef-username"
+                  >{{ 'employee.form.username' | translate }} <span class="req">*</span></label
+                >
                 <input
                   id="ef-username"
                   formControlName="username"
@@ -395,7 +541,9 @@
           <!-- Password — create only -->
           @if (!isEdit()) {
             <div class="field" style="max-width: 480px">
-              <label for="ef-password">{{ 'employee.form.password' | translate }} <span class="req">*</span></label>
+              <label for="ef-password"
+                >{{ 'employee.form.password' | translate }} <span class="req">*</span></label
+              >
               <div class="password-wrap">
                 <input
                   id="ef-password"
@@ -408,7 +556,10 @@
                 <button
                   type="button"
                   class="eye-btn"
-                  [attr.aria-label]="(hidePassword() ? 'auth.login.showPassword' : 'auth.login.hidePassword') | translate"
+                  [attr.aria-label]="
+                    (hidePassword() ? 'auth.login.showPassword' : 'auth.login.hidePassword')
+                      | translate
+                  "
                   [attr.aria-pressed]="!hidePassword()"
                   (click)="togglePassword()"
                 >
@@ -418,7 +569,9 @@
                 </button>
               </div>
               @if (isInvalid('password')) {
-                <span class="field-error" id="fe-password" role="alert">{{ getError('password') }}</span>
+                <span class="field-error" id="fe-password" role="alert">{{
+                  getError('password')
+                }}</span>
               }
               <span id="ef-password-hint" class="field-hint">
                 {{ 'auth.changePassword.policyHint' | translate: { count: passwordMinLength } }}
@@ -438,10 +591,14 @@
       <button type="submit" class="btn-save" [disabled]="loading()">
         @if (loading()) {
           <div class="btn-spinner"></div>
-          <span>{{ (isEdit() ? 'employee.form.updating' : 'employee.form.saving') | translate }}</span>
+          <span>{{
+            (isEdit() ? 'employee.form.updating' : 'employee.form.saving') | translate
+          }}</span>
         } @else {
           <span class="material-icons" aria-hidden="true">save</span>
-          <span>{{ (isEdit() ? 'employee.form.updateButton' : 'employee.form.createButton') | translate }}</span>
+          <span>{{
+            (isEdit() ? 'employee.form.updateButton' : 'employee.form.createButton') | translate
+          }}</span>
         }
       </button>
     </div>

@@ -27,7 +27,10 @@ function setup() {
         },
       },
       { provide: Auth, useValue: { getRole: () => 'HR_ADMIN', hasAnyRole: () => true } },
-      { provide: LanguageService, useValue: { direction: signal('ltr'), currentLang: signal('en') } },
+      {
+        provide: LanguageService,
+        useValue: { direction: signal('ltr'), currentLang: signal('en') },
+      },
     ],
   });
   const fixture = TestBed.createComponent(EmployeeForm);
@@ -65,5 +68,57 @@ describe('EmployeeForm unsaved changes', () => {
     const dirty = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
     component.onBeforeUnload(dirty);
     expect(dirty.defaultPrevented).toBe(true);
+  });
+});
+
+describe('EmployeeForm field rules', () => {
+  it('leaves the personal e-mail optional, but checks one that is typed', () => {
+    const email = setup().form.controls.personalEmail;
+
+    email.setValue('');
+    expect(email.errors).toBeNull();
+    email.setValue('not-an-email');
+    expect(email.errors?.['email']).toBeTruthy();
+  });
+
+  it('accepts usual phone numbers and an empty phone, and refuses text or too few digits', () => {
+    const phone = setup().form.controls.personalPhone;
+
+    for (const ok of ['', '+211 912 345 678', '0912345678', '(0)912-345-678']) {
+      phone.setValue(ok);
+      expect(phone.errors, ok).toBeNull();
+    }
+    for (const bad of ['call me', '12345', '1234567890123456', '++211912345678']) {
+      phone.setValue(bad);
+      expect(phone.errors?.['phoneFormat'], bad).toBe(true);
+    }
+  });
+
+  it('refuses a name with an invisible or control character, in English and in Arabic', () => {
+    const form = setup().form;
+
+    form.controls.firstName.setValue('Gra\u200Bce');
+    form.controls.middleNameAr.setValue('عبد\u0007الله');
+    expect(form.controls.firstName.errors?.['invisibleChars']).toBe(true);
+    expect(form.controls.middleNameAr.errors?.['invisibleChars']).toBe(true);
+
+    form.controls.firstName.setValue('Mary-Anne');
+    form.controls.middleNameAr.setValue('عبد الله');
+    expect(form.controls.firstName.errors).toBeNull();
+    expect(form.controls.middleNameAr.errors).toBeNull();
+  });
+
+  it('requires the employee to be 18 to 70 years old on the hire date', () => {
+    const form = setup().form;
+    const age = (born: string) => {
+      form.controls.dateOfBirth.setValue(born);
+      form.controls.hireDate.setValue('2026-09-01');
+      return form.controls.hireDate.errors?.['ageAtHire'] ?? null;
+    };
+
+    expect(age('2008-09-01')).toBeNull(); // 18 that day
+    expect(age('2008-09-02')).toBe(true); // a day short of 18
+    expect(age('1955-09-02')).toBeNull(); // 70
+    expect(age('1955-09-01')).toBe(true); // 71
   });
 });

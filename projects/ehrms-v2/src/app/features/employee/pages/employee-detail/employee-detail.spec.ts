@@ -51,20 +51,34 @@ function setup(opts: {
   self: boolean;
   role: string;
   routeId?: string;
+  lang?: string;
+  data?: Partial<EmployeeDetailData>;
   completeness?: EmployeeCompleteness;
   completenessFails?: boolean;
   /** The completeness answer is held back until the test sends it. */
-  pendingCompleteness?: Subject<{ success: boolean; message: string; statusCode: number; data: EmployeeCompleteness }>;
+  pendingCompleteness?: Subject<{
+    success: boolean;
+    message: string;
+    statusCode: number;
+    data: EmployeeCompleteness;
+  }>;
 }) {
   const none = () => of({ success: true, message: '', statusCode: 200, data: [] });
   const employees = {
-    getEmployee: vi.fn(() => of({ success: true, message: '', statusCode: 200, data: employee })),
+    getEmployee: vi.fn(() =>
+      of({ success: true, message: '', statusCode: 200, data: { ...employee, ...opts.data } }),
+    ),
     getCompleteness: vi.fn(() =>
       opts.pendingCompleteness
         ? opts.pendingCompleteness
         : opts.completenessFails
-        ? throwError(() => new Error('down'))
-        : of({ success: true, message: '', statusCode: 200, data: opts.completeness ?? NOTHING_SAVED }),
+          ? throwError(() => new Error('down'))
+          : of({
+              success: true,
+              message: '',
+              statusCode: 200,
+              data: opts.completeness ?? NOTHING_SAVED,
+            }),
     ),
     // The Job Details tab, once opened, asks the same service for its dropdown lists.
     getDepartments: none,
@@ -105,7 +119,10 @@ function setup(opts: {
         },
       },
       { provide: AuthService, useValue: {} },
-      { provide: LanguageService, useValue: { direction: signal('ltr'), currentLang: signal('en') } },
+      {
+        provide: LanguageService,
+        useValue: { direction: signal('ltr'), currentLang: signal(opts.lang ?? 'en') },
+      },
       { provide: OwnPhoto, useValue: ownPhoto },
       { provide: PhotoCache, useValue: { load: () => of(null) } },
     ],
@@ -119,7 +136,7 @@ function setup(opts: {
 }
 
 describe('EmployeeDetail as "My profile"', () => {
-  it('loads the signed-in user\'s own record, with no HR actions and only the tabs an employee may read', () => {
+  it("loads the signed-in user's own record, with no HR actions and only the tabs an employee may read", () => {
     const { employees, el, tabIds, component } = setup({ self: true, role: 'EMPLOYEE' });
 
     expect(employees.getEmployee).toHaveBeenCalledWith(7);
@@ -171,7 +188,9 @@ describe('EmployeeDetail as "My profile"', () => {
   it('lets an HR_MANAGER edit only their own record, not that of another employee', () => {
     expect(setup({ self: true, role: 'HR_MANAGER' }).component.canEditRecords()).toBe(true);
     TestBed.resetTestingModule();
-    expect(setup({ self: false, role: 'HR_MANAGER', routeId: '9' }).component.canEditRecords()).toBe(false);
+    expect(
+      setup({ self: false, role: 'HR_MANAGER', routeId: '9' }).component.canEditRecords(),
+    ).toBe(false);
   });
 
   it('leaves through the dashboard, because the employee list is HR-only', () => {
@@ -194,7 +213,11 @@ describe('EmployeeDetail as "My profile"', () => {
 
 describe('EmployeeDetail for an HR user opening someone else', () => {
   it('uses the id from the address, keeps the back button and does not touch the toolbar photo', () => {
-    const { employees, el, component, ownPhoto } = setup({ self: false, role: 'HR_ADMIN', routeId: '9' });
+    const { employees, el, component, ownPhoto } = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '9',
+    });
     employees.getEmployee.mockClear();
 
     expect(el.querySelector('.back-btn')).not.toBeNull();
@@ -218,7 +241,7 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
     expect(button?.getAttribute('type')).toBe('button');
   });
 
-  it('opens the first tab from Profile (nothing is required there), then waits for the tab\'s required data', () => {
+  it("opens the first tab from Profile (nothing is required there), then waits for the tab's required data", () => {
     const { component, fixture, el } = setup({ self: false, role: 'HR_ADMIN', routeId: '7' });
     expect(component.canContinue()).toBe(true);
 
@@ -229,11 +252,17 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
     expect(component.activeDetailTab()).toBe('job');
     expect(component.canContinue()).toBe(false);
     // Not natively disabled: it stays focusable so a keyboard or screen-reader user can read why it waits.
-    expect(el.querySelector<HTMLButtonElement>('.btn-continue')?.getAttribute('aria-disabled')).toBe('true');
+    expect(
+      el.querySelector<HTMLButtonElement>('.btn-continue')?.getAttribute('aria-disabled'),
+    ).toBe('true');
     expect(el.querySelector<HTMLButtonElement>('.btn-continue')?.disabled).toBe(false);
     expect(el.querySelector('#continue-blocked')?.getAttribute('role')).toBe('status');
-    expect(el.querySelector('#continue-blocked')?.textContent).toContain('employee.detail.continueBlocked');
-    expect(el.querySelector('.btn-continue')?.getAttribute('aria-describedby')).toBe('continue-blocked');
+    expect(el.querySelector('#continue-blocked')?.textContent).toContain(
+      'employee.detail.continueBlocked',
+    );
+    expect(el.querySelector('.btn-continue')?.getAttribute('aria-describedby')).toBe(
+      'continue-blocked',
+    );
 
     component.goToNextTab();
     expect(component.activeDetailTab()).toBe('job');
@@ -244,7 +273,13 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
 
     // Nothing has loaded: Profile is open, Job Details (the first required tab) is reachable, the rest are locked.
     expect([...component.lockedTabs()]).toEqual([
-      'addresses', 'identity', 'bank', 'documents', 'family', 'qualifications', 'experience',
+      'addresses',
+      'identity',
+      'bank',
+      'documents',
+      'family',
+      'qualifications',
+      'experience',
     ]);
     expect(el.querySelector('#detail-tab-job')?.getAttribute('aria-disabled')).toBeNull();
     expect(el.querySelector('#detail-tab-bank')?.getAttribute('aria-disabled')).toBe('true');
@@ -256,7 +291,9 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
 
     expect(bank?.disabled).toBe(false); // still reachable with the arrow keys
     expect(bank?.getAttribute('aria-describedby')).toBe('tab-locked-reason');
-    expect(el.querySelector('#tab-locked-reason')?.textContent).toContain('employee.detail.tabLocked');
+    expect(el.querySelector('#tab-locked-reason')?.textContent).toContain(
+      'employee.detail.tabLocked',
+    );
 
     bank?.click();
     fixture.detectChanges();
@@ -302,12 +339,20 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
     });
 
     expect([...component.lockedTabs()]).toEqual([
-      'bank', 'documents', 'family', 'qualifications', 'experience',
+      'bank',
+      'documents',
+      'family',
+      'qualifications',
+      'experience',
     ]);
   });
 
   it('asks the server once when the page opens and again when another tab opens, not once per tab', () => {
-    const { component, fixture, employees } = setup({ self: false, role: 'HR_ADMIN', routeId: '7' });
+    const { component, fixture, employees } = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+    });
     expect(employees.getCompleteness).toHaveBeenCalledTimes(1);
     expect(employees.getCompleteness).toHaveBeenCalledWith(7);
 
@@ -318,7 +363,12 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
   });
 
   it('locks nobody out when the completeness check fails', () => {
-    const { component } = setup({ self: false, role: 'HR_ADMIN', routeId: '7', completenessFails: true });
+    const { component } = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+      completenessFails: true,
+    });
 
     expect(component.lockedTabs().size).toBe(0);
   });
@@ -333,8 +383,18 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
   });
 
   it('sends the user back to where data is missing when the tab they opened early turns out to be locked', () => {
-    const pending = new Subject<{ success: boolean; message: string; statusCode: number; data: EmployeeCompleteness }>();
-    const { component, fixture } = setup({ self: false, role: 'HR_ADMIN', routeId: '7', pendingCompleteness: pending });
+    const pending = new Subject<{
+      success: boolean;
+      message: string;
+      statusCode: number;
+      data: EmployeeCompleteness;
+    }>();
+    const { component, fixture } = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+      pendingCompleteness: pending,
+    });
     component.activeDetailTab.set('bank'); // nothing is locked yet: no answer has arrived
     fixture.detectChanges();
     expect(component.activeDetailTab()).toBe('bank');
@@ -357,7 +417,9 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
     component.activeDetailTab.set('addresses'); // the first tab with missing data: open; identity onwards locked
     fixture.detectChanges();
     const key = (id: string, name: string) =>
-      el.querySelector('#detail-tab-' + id)?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+      el
+        .querySelector('#detail-tab-' + id)
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 
     key('addresses', 'ArrowRight');
     expect(document.activeElement?.id).toBe('detail-tab-identity'); // locked: focused, not opened
@@ -376,21 +438,34 @@ describe('EmployeeDetail guided flow (Continue to the next tab)', () => {
     const open = vi.spyOn(fixture.debugElement.injector.get(MatSnackBar), 'open');
 
     component.openTab('bank');
-    expect(open).toHaveBeenLastCalledWith('employee.detail.tabLocked', 'common.close', { duration: 5000 });
+    expect(open).toHaveBeenLastCalledWith('employee.detail.tabLocked', 'common.close', {
+      duration: 5000,
+    });
 
     component.activeDetailTab.set('job');
     fixture.detectChanges();
     component.goToNextTab(); // job has no records yet
-    expect(open).toHaveBeenLastCalledWith('employee.detail.continueBlocked', 'common.close', { duration: 5000 });
+    expect(open).toHaveBeenLastCalledWith('employee.detail.continueBlocked', 'common.close', {
+      duration: 5000,
+    });
   });
 
   it('does not block a tab that has no required data, and offers nothing after the last', () => {
     const everythingSaved: EmployeeCompleteness = {
-      job: true, addresses: true, identity: true, bank: true, documents: true,
-      family: true, qualifications: true, experience: true,
+      job: true,
+      addresses: true,
+      identity: true,
+      bank: true,
+      documents: true,
+      family: true,
+      qualifications: true,
+      experience: true,
     };
     const { component, fixture, el } = setup({
-      self: false, role: 'HR_ADMIN', routeId: '7', completeness: everythingSaved,
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+      completeness: everythingSaved,
     });
     component.activeDetailTab.set('experience');
     fixture.detectChanges();
@@ -451,5 +526,45 @@ describe('EmployeeDetail unsaved changes', () => {
     const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent;
     component.onBeforeUnload(event);
     expect(event.defaultPrevented).toBe(false);
+  });
+});
+
+describe('EmployeeDetail profile values', () => {
+  const masters: Partial<EmployeeDetailData> = {
+    nationalityId: 3,
+    nationality: 'South Sudanese',
+    nationalityNameAr: 'جنوب سوداني',
+    religionId: 4,
+    religion: 'Christianity',
+    religionNameAr: 'المسيحية',
+  };
+
+  it('shows the nationality and religion in English, or in Arabic when the page is in Arabic', () => {
+    const en = setup({ self: false, role: 'HR_ADMIN', routeId: '7', data: masters }).component;
+    expect(en.nationalityName()).toBe('South Sudanese');
+    expect(en.religionName()).toBe('Christianity');
+    TestBed.resetTestingModule();
+
+    const ar = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+      lang: 'ar',
+      data: masters,
+    }).component;
+    expect(ar.nationalityName()).toBe('جنوب سوداني');
+    expect(ar.religionName()).toBe('المسيحية');
+  });
+
+  it('shows a dash, not an empty e-mail link, for an employee without a personal e-mail', () => {
+    const { el } = setup({
+      self: false,
+      role: 'HR_ADMIN',
+      routeId: '7',
+      data: { personalEmail: undefined },
+    });
+
+    expect(el.querySelector('a[href^="mailto:undefined"]')).toBeNull();
+    expect(el.textContent).not.toContain('undefined');
   });
 });

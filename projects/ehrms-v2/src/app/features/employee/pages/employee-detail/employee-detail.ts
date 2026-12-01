@@ -263,6 +263,18 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
   readonly canContinue = computed(() => this.requirementMet()[this.activeDetailTab()]);
   /** An HR_ADMIN edits anyone's records; everyone else edits only their own (on "My profile"). */
   readonly canEditRecords = computed(() => this.isHrAdmin() || this.selfMode());
+  /** Nationality and religion in the page's language (the Arabic master name when there is one), or a dash. */
+  readonly nationalityName = computed(() =>
+    this.masterName(this.employee()?.nationality, this.employee()?.nationalityNameAr),
+  );
+  readonly religionName = computed(() =>
+    this.masterName(this.employee()?.religion, this.employee()?.religionNameAr),
+  );
+  private masterName(nameEn?: string, nameAr?: string): string {
+    const name = this.language.currentLang() === 'ar' && nameAr ? nameAr : nameEn;
+    return this.getValue(name);
+  }
+
   /** Identity numbers feed payroll and legal records: only an HR_ADMIN changes them, also on their own profile. */
   readonly identityReadOnly = computed(() => !this.isHrAdmin());
 
@@ -384,7 +396,9 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
           if (res.success && res.data) {
             this.employee.set(res.data);
           } else {
-            this.error.set(res.message || this.translate.instant('employee.detail.errors.loadFailed'));
+            this.error.set(
+              res.message || this.translate.instant('employee.detail.errors.loadFailed'),
+            );
           }
         },
         error: (err) => {
@@ -461,7 +475,9 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
             this.showConfirm.set(false);
             this.loadEmployee(emp.employeeId);
           } else {
-            this.confirmError.set(res.message || this.translate.instant('common.httpErrors.actionFailed'));
+            this.confirmError.set(
+              res.message || this.translate.instant('common.httpErrors.actionFailed'),
+            );
           }
         },
         error: (err) => this.confirmError.set(getHttpErrorMessage(this.translate, err)),
@@ -486,8 +502,7 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
     if (c.hasError('required')) return this.translate.instant('common.validation.required');
     if (c.hasError('minlength'))
       return this.translate.instant('common.validation.minLength', { count: PASSWORD_MIN_LENGTH });
-    if (c.hasError('maxlength'))
-      return this.translate.instant('common.validation.passwordBytes');
+    if (c.hasError('maxlength')) return this.translate.instant('common.validation.passwordBytes');
     return this.translate.instant('auth.changePassword.errors.policy');
   }
 
@@ -606,9 +621,12 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
     };
     const tabs = this.visibleTabs();
     // Move from the tab that has the focus (a locked tab can hold it without being the open one).
-    const focusedId = (event.target as HTMLElement | null)?.closest('[role="tab"]')?.id.replace('detail-tab-', '');
+    const focusedId = (event.target as HTMLElement | null)
+      ?.closest('[role="tab"]')
+      ?.id.replace('detail-tab-', '');
     const focused = tabs.findIndex((tab) => tab.id === focusedId);
-    const current = focused >= 0 ? focused : tabs.findIndex((tab) => tab.id === this.activeDetailTab());
+    const current =
+      focused >= 0 ? focused : tabs.findIndex((tab) => tab.id === this.activeDetailTab());
     let next: number;
     if (event.key in step) {
       next = (current + step[event.key] + tabs.length) % tabs.length;
@@ -622,7 +640,9 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
     event.preventDefault();
     const tab = tabs[next];
     if (!this.lockedTabs().has(tab.id)) this.activeDetailTab.set(tab.id); // a locked tab only takes focus
-    (event.currentTarget as HTMLElement).querySelector<HTMLElement>('#detail-tab-' + tab.id)?.focus();
+    (event.currentTarget as HTMLElement)
+      .querySelector<HTMLElement>('#detail-tab-' + tab.id)
+      ?.focus();
   }
 
   formatDate(dateStr?: string): string {

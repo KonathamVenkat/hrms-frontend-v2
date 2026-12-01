@@ -51,10 +51,12 @@ export interface CreateEmployeePayload {
   gender: string;
   bloodGroup?: string;
   maritalStatus?: string;
-  nationality?: string;
-  religion?: string;
+  /** NATIONALITIES / RELIGIONS master ids; null = none. */
+  nationalityId?: number | null;
+  religionId?: number | null;
   // Contact
-  personalEmail: string;
+  /** Optional: null when the employee has none. */
+  personalEmail?: string | null;
   workEmail?: string;
   personalPhone?: string;
   workPhone?: string;
@@ -71,8 +73,10 @@ export interface CreateEmployeePayload {
 }
 
 /** Update payload: no username/password (not changeable here) or workEmail (immutable). */
-export interface UpdateEmployeePayload
-  extends Omit<CreateEmployeePayload, 'username' | 'password' | 'workEmail' | 'role'> {
+export interface UpdateEmployeePayload extends Omit<
+  CreateEmployeePayload,
+  'username' | 'password' | 'workEmail' | 'role'
+> {
   profilePhotoUrl?: string;
   /** Sent only by an HR_ADMIN; the backend rejects a role change from anyone else. */
   role?: string;
@@ -117,10 +121,17 @@ export interface EmployeeDetailData {
   gender: string;
   bloodGroup?: string;
   maritalStatus?: string;
+  nationalityId?: number;
+  /** The nationality's English name from the master. */
   nationality?: string;
+  nationalityNameAr?: string;
+  religionId?: number;
+  /** The religion's English name from the master. */
   religion?: string;
+  religionNameAr?: string;
   profilePhotoUrl?: string;
-  personalEmail: string;
+  /** Absent when the employee has none. */
+  personalEmail?: string;
   workEmail: string;
   personalPhone?: string;
   workPhone?: string;

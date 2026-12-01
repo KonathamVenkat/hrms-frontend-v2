@@ -116,7 +116,7 @@
     "list": {
       "title": "Employés",
       "createButton": "Créer un employé",
-      "searchPlaceholder": "Rechercher par nom, code, e-mail...",
+      "searchPlaceholder": "Rechercher par nom, code, e-mail ou téléphone...",
       "searchLabel": "Rechercher des employés",
       "searchButton": "Rechercher",
       "clearSearch": "Effacer la recherche",
@@ -230,6 +230,9 @@
         "hireBeforeBirth": "La date d'embauche ne peut pas être antérieure à la date de naissance",
         "probationBeforeHire": "La fin de la période d'essai doit être après la date d'embauche",
         "confirmationBeforeProbation": "La date de confirmation doit être après la fin de la période d'essai",
+        "invisibleChars": "Supprimez les caractères cachés ou de contrôle (souvent issus d'un copier-coller).",
+        "phoneFormat": "Saisissez 7 à 15 chiffres ; seuls +, espaces, tirets et parenthèses sont autorisés.",
+        "ageAtHire": "À la date d'embauche, l'employé doit avoir entre 18 et 70 ans.",
         "duplicateEmailOrUsername": "E-mail ou nom d'utilisateur déjà utilisé.",
         "inactive": "Cet employé est désactivé. Réactivez-le depuis la page de détail avant de le modifier.",
         "lookups": "Impossible de charger la liste des nationalités ou des religions.",

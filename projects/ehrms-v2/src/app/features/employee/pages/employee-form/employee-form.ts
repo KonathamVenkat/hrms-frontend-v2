@@ -15,6 +15,7 @@ import {
   ReactiveFormsModule,
   AbstractControl,
   ValidationErrors,
+  ValidatorFn,
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { finalize, timer } from 'rxjs';
@@ -22,12 +23,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { EmployeeService } from '../../services/employee';
-import {
-  CreateEmployeePayload,
-  UpdateEmployeePayload,
-} from '../../models/employee';
+import { CreateEmployeePayload, UpdateEmployeePayload } from '../../models/employee';
 import { InfoLookup } from '../../models/employee-info.model';
-import { LookupOption, lookupOptions } from '../../utils/lookup-options';
+import { LookupOption } from '../../utils/lookup-options';
 import { Auth } from '../../../../core/auth/auth';
 import { LanguageService } from '../../../../core/services/language.service';
 import { getHttpErrorMessage } from '../../../../core/utils/http-error-message';
@@ -38,6 +36,45 @@ import {
 import { FieldA11yDirective } from '../../../../core/directives/field-a11y.directive';
 import { DateInput } from '../../../../shared/date-input/date-input';
 import { fieldErrorMessage, isFieldInvalid } from '../../../../core/forms/field-errors';
+
+/** Names may not hold control or invisible characters (the backend refuses them too). */
+const noInvisibleChars: ValidatorFn = (control) =>
+  typeof control.value === 'string' && /[\p{Cc}\p{Cf}]/u.test(control.value)
+    ? { invisibleChars: true }
+    : null;
+
+/** 7 to 15 digits, with an optional leading + and spaces, hyphens or brackets; empty means no phone (as the backend). */
+const PHONE = /^(?=(?:\D*\d){7,15}\D*$)\+?[0-9 ()-]+$/;
+const phoneFormat: ValidatorFn = (control) =>
+  !control.value || PHONE.test(control.value) ? null : { phoneFormat: true };
+
+/** Youngest and oldest an employee may be on the hire date (same rule as the backend). */
+const MIN_AGE_AT_HIRE = 18;
+const MAX_AGE_AT_HIRE = 70;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Whole years from one YYYY-MM-DD date to another, read as calendar dates (no time zone involved). */
+function yearsBetween(from: string, to: string): number {
+  const [fy, fm, fd] = from.split('-').map(Number);
+  const [ty, tm, td] = to.split('-').map(Number);
+  return ty - fy - (tm < fm || (tm === fm && td < fd) ? 1 : 0);
+}
+
+const ageAtHire: ValidatorFn = (control) => {
+  const born: unknown = control.parent?.get('dateOfBirth')?.value;
+  const hired: unknown = control.value;
+  if (typeof born !== 'string' || typeof hired !== 'string') return null;
+  if (!ISO_DATE.test(born) || !ISO_DATE.test(hired)) return null;
+  const age = yearsBetween(born, hired);
+  return age < MIN_AGE_AT_HIRE || age > MAX_AGE_AT_HIRE ? { ageAtHire: true } : null;
+};
+
+/** A nationality or religion the employee already has, as the detail answer gives it. */
+interface SavedMaster {
+  id: number;
+  name?: string;
+  nameAr?: string;
+}
 
 /** Personal/employment values shared by the create and update forms. */
 type CommonFormValue = {
@@ -55,8 +92,8 @@ type CommonFormValue = {
   gender: string;
   bloodGroup: string;
   maritalStatus: string;
-  nationality: string;
-  religion: string;
+  nationalityId: string;
+  religionId: string;
   personalEmail: string;
   personalPhone: string;
   workPhone: string;
@@ -84,21 +121,30 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
   private translate = inject(TranslateService);
   private language = inject(LanguageService);
 
-  // ── Nationality / religion dropdowns: the stored value is the English name (the API keeps a string) ──
+  // ── Nationality / religion dropdowns: the value is the master id ──
   private nationalities = signal<InfoLookup[]>([]);
   private religions = signal<InfoLookup[]>([]);
-  /** Edit mode: the saved values, kept selectable even when no longer in the master. */
-  private loadedNationality = signal('');
-  private loadedReligion = signal('');
+  /** Edit mode: the saved entries, kept selectable even when since deactivated (the lists hold active ones only). */
+  private loadedNationality = signal<SavedMaster | null>(null);
+  private loadedReligion = signal<SavedMaster | null>(null);
   readonly nationalityOptions = computed(() =>
-    this.lookupOptions(this.nationalities(), this.loadedNationality()),
+    this.masterOptions(this.nationalities(), this.loadedNationality()),
   );
   readonly religionOptions = computed(() =>
-    this.lookupOptions(this.religions(), this.loadedReligion()),
+    this.masterOptions(this.religions(), this.loadedReligion()),
   );
 
-  private lookupOptions(list: InfoLookup[], saved: string): LookupOption[] {
-    return lookupOptions(list, saved, this.language.currentLang() === 'ar');
+  private masterOptions(list: InfoLookup[], saved: SavedMaster | null): LookupOption[] {
+    const arabic = this.language.currentLang() === 'ar';
+    const options = list.map((m) => ({
+      value: String(m.id),
+      label: arabic && m.nameAr ? m.nameAr : m.name,
+    }));
+    if (saved && !options.some((o) => o.value === String(saved.id))) {
+      const label = (arabic && saved.nameAr) || saved.name || String(saved.id);
+      options.unshift({ value: String(saved.id), label });
+    }
+    return options;
   }
 
   // ── State ─────────────────────────────────────────────────
@@ -170,30 +216,37 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
   // ── Typed reactive form ────────────────────────────────────
   readonly form = this.fb.nonNullable.group({
     // Personal
-    firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-    firstNameAr: ['', [Validators.required, Validators.maxLength(200)]],
-    middleName: ['', Validators.maxLength(100)],
-    middleNameAr: ['', Validators.maxLength(200)],
-    fourthName: ['', Validators.maxLength(100)],
-    fourthNameAr: ['', Validators.maxLength(200)],
-    lastName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-    lastNameAr: ['', [Validators.required, Validators.maxLength(200)]],
+    firstName: [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.maxLength(100), noInvisibleChars],
+    ],
+    firstNameAr: ['', [Validators.required, Validators.maxLength(200), noInvisibleChars]],
+    middleName: ['', [Validators.maxLength(100), noInvisibleChars]],
+    middleNameAr: ['', [Validators.maxLength(200), noInvisibleChars]],
+    fourthName: ['', [Validators.maxLength(100), noInvisibleChars]],
+    fourthNameAr: ['', [Validators.maxLength(200), noInvisibleChars]],
+    lastName: [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.maxLength(100), noInvisibleChars],
+    ],
+    lastNameAr: ['', [Validators.required, Validators.maxLength(200), noInvisibleChars]],
     dateOfBirth: ['', Validators.required],
     placeOfBirth: ['', Validators.maxLength(200)],
     notes: ['', Validators.maxLength(1000)],
     gender: ['', Validators.required],
     bloodGroup: [''],
     maritalStatus: [''],
-    nationality: [''],
-    religion: [''],
+    nationalityId: [''],
+    religionId: [''],
 
     // Contact
-    personalEmail: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
-    personalPhone: ['', Validators.maxLength(30)],
-    workPhone: ['', Validators.maxLength(30)],
+    // Optional: not every employee has a personal e-mail (the login uses the work e-mail).
+    personalEmail: ['', [Validators.email, Validators.maxLength(200)]],
+    personalPhone: ['', [Validators.maxLength(30), phoneFormat]],
+    workPhone: ['', [Validators.maxLength(30), phoneFormat]],
 
     // Employment
-    hireDate: ['', [Validators.required, this.hireDateValidator]],
+    hireDate: ['', [Validators.required, this.hireDateValidator, ageAtHire]],
     probationEndDate: ['', this.probationEndValidator],
     confirmationDate: ['', this.confirmationDateValidator],
     employmentType: ['FULL_TIME', Validators.required],
@@ -289,8 +342,16 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
         next: (res) => {
           if (res.success && res.data) {
             const e = res.data;
-            this.loadedNationality.set(e.nationality ?? '');
-            this.loadedReligion.set(e.religion ?? '');
+            this.loadedNationality.set(
+              e.nationalityId
+                ? { id: e.nationalityId, name: e.nationality, nameAr: e.nationalityNameAr }
+                : null,
+            );
+            this.loadedReligion.set(
+              e.religionId
+                ? { id: e.religionId, name: e.religion, nameAr: e.religionNameAr }
+                : null,
+            );
 
             if (!e.isActive) {
               // The backend refuses edits to a deactivated employee; say why up front.
@@ -319,8 +380,8 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
               gender: e.gender ?? '',
               bloodGroup: e.bloodGroup ?? '',
               maritalStatus: e.maritalStatus ?? '',
-              nationality: e.nationality ?? '',
-              religion: e.religion ?? '',
+              nationalityId: e.nationalityId ? String(e.nationalityId) : '',
+              religionId: e.religionId ? String(e.religionId) : '',
               personalEmail: e.personalEmail ?? '',
               personalPhone: e.personalPhone ?? '',
               workPhone: e.workPhone ?? '',
@@ -341,7 +402,9 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
               this.ctrl('role').disable();
             }
           } else {
-            this.error.set(res.message || this.translate.instant('employee.form.errors.loadFailed'));
+            this.error.set(
+              res.message || this.translate.instant('employee.form.errors.loadFailed'),
+            );
           }
         },
         error: (err: unknown) =>
@@ -368,6 +431,9 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
     hireBeforeBirth: 'employee.form.errors.hireBeforeBirth',
     probationBeforeHire: 'employee.form.errors.probationBeforeHire',
     confirmationBeforeProbation: 'employee.form.errors.confirmationBeforeProbation',
+    invisibleChars: 'employee.form.errors.invisibleChars',
+    phoneFormat: 'employee.form.errors.phoneFormat',
+    ageAtHire: 'employee.form.errors.ageAtHire',
   } as const;
 
   getError(name: string): string {
@@ -397,7 +463,9 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
   }
 
   /** Fields shared by both create and update payloads. */
-  private buildCommonPayload(v: CommonFormValue): Omit<CreateEmployeePayload, 'username' | 'password' | 'role'> {
+  private buildCommonPayload(
+    v: CommonFormValue,
+  ): Omit<CreateEmployeePayload, 'username' | 'password' | 'role'> {
     return {
       firstName: v.firstName,
       firstNameAr: v.firstNameAr,
@@ -413,9 +481,9 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
       gender: v.gender,
       bloodGroup: v.bloodGroup || undefined,
       maritalStatus: v.maritalStatus || undefined,
-      nationality: v.nationality || undefined,
-      religion: v.religion || undefined,
-      personalEmail: v.personalEmail,
+      nationalityId: v.nationalityId ? Number(v.nationalityId) : null,
+      religionId: v.religionId ? Number(v.religionId) : null,
+      personalEmail: v.personalEmail.trim() || null,
       personalPhone: v.personalPhone || undefined,
       workPhone: v.workPhone || undefined,
       hireDate: v.hireDate,
@@ -448,7 +516,9 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
             this.success.set(true);
             this.navigateAfterSave(() => this.router.navigateByUrl('/app/employee/list'));
           } else {
-            this.error.set(res.message || this.translate.instant('employee.form.errors.createFailed'));
+            this.error.set(
+              res.message || this.translate.instant('employee.form.errors.createFailed'),
+            );
           }
         },
         error: (err: unknown) => this.handleError(err),
@@ -482,9 +552,13 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
         next: (res) => {
           if (res.success) {
             this.success.set(true);
-            this.navigateAfterSave(() => this.router.navigate(['/app/employee/detail', this.empId()]));
+            this.navigateAfterSave(() =>
+              this.router.navigate(['/app/employee/detail', this.empId()]),
+            );
           } else {
-            this.error.set(res.message || this.translate.instant('employee.form.errors.updateFailed'));
+            this.error.set(
+              res.message || this.translate.instant('employee.form.errors.updateFailed'),
+            );
           }
         },
         error: (err: unknown) => this.handleError(err),

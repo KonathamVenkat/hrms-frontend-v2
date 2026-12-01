@@ -217,11 +217,11 @@
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.nationality' | translate }}</span>
-                <span class="info-value">{{ getValue(employee()!.nationality) }}</span>
+                <span class="info-value">{{ nationalityName() }}</span>
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.religion' | translate }}</span>
-                <span class="info-value">{{ getValue(employee()!.religion) }}</span>
+                <span class="info-value">{{ religionName() }}</span>
               </div>
             </div>
           </div>
@@ -241,9 +241,13 @@
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.personalEmail' | translate }}</span>
-                <a class="info-value link" [href]="'mailto:' + employee()!.personalEmail">
-                  <bdi>{{ employee()!.personalEmail }}</bdi>
-                </a>
+                @if (employee()!.personalEmail) {
+                  <a class="info-value link" [href]="'mailto:' + employee()!.personalEmail">
+                    <bdi>{{ employee()!.personalEmail }}</bdi>
+                  </a>
+                } @else {
+                  <span class="info-value">—</span>
+                }
               </div>
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.workPhone' | translate }}</span>

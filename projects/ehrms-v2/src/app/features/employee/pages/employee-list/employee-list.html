@@ -20,6 +20,7 @@
       <span class="material-icons" aria-hidden="true">search</span>
       <input
         type="text"
+        maxlength="100"
         [attr.aria-label]="'employee.list.searchLabel' | translate"
         [placeholder]="'employee.list.searchPlaceholder' | translate"
         [value]="filter().search"
@@ -96,7 +97,11 @@
     }
 
     <!-- Status chips: same filter as before, one tap instead of a dropdown -->
-    <div class="status-chips" role="group" [attr.aria-label]="'employee.list.statusLabel' | translate">
+    <div
+      class="status-chips"
+      role="group"
+      [attr.aria-label]="'employee.list.statusLabel' | translate"
+    >
       <button
         type="button"
         class="chip"

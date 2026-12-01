@@ -116,7 +116,7 @@
     "list": {
       "title": "Employees",
       "createButton": "Create Employee",
-      "searchPlaceholder": "Search by name, code, email...",
+      "searchPlaceholder": "Search by name, code, email or phone...",
       "searchLabel": "Search employees",
       "searchButton": "Search",
       "clearSearch": "Clear search",
@@ -230,6 +230,9 @@
         "hireBeforeBirth": "Hire date cannot be before date of birth",
         "probationBeforeHire": "Probation end date must be after hire date",
         "confirmationBeforeProbation": "Confirmation date must be after probation end date",
+        "invisibleChars": "Remove hidden or control characters (they often come from copy and paste).",
+        "phoneFormat": "Enter 7 to 15 digits; only +, spaces, hyphens and brackets are allowed.",
+        "ageAtHire": "On the hire date the employee must be between 18 and 70 years old.",
         "duplicateEmailOrUsername": "Duplicate email or username.",
         "inactive": "This employee is deactivated. Reactivate the employee from the detail page before editing.",
         "lookups": "Could not load the nationality or religion list.",
