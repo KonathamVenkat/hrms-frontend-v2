@@ -367,9 +367,9 @@ export class EmployeeIdentityComponent implements OnInit {
     return this.form.get(name)!;
   }
 
+  /** Expired from the day after the expiry date, by local date (as the server counts it). */
   isExpired(dateStr?: string): boolean {
-    if (!dateStr) return false;
-    return new Date(dateStr) < new Date();
+    return !!dateStr && dateStr < localToday();
   }
 
   isExpiringSoon(flag?: boolean): boolean {

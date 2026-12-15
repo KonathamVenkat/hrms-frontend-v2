@@ -609,3 +609,20 @@ describe('EmployeeIdentityComponent Close buttons', () => {
     expect(el.querySelector('app-discard-changes')).not.toBeNull();
   });
 });
+
+describe('EmployeeIdentityComponent expiry by local date', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('counts a document as valid on its expiry day and expired from the next day, in local time', () => {
+    const { component } = setup({ employeeId: 1 } as IdentityInfo);
+    vi.useFakeTimers();
+
+    vi.setSystemTime(new Date(2026, 11, 15, 23, 30)); // late on the expiry day, local time
+    expect(component.isExpired('2026-12-15')).toBe(false);
+    expect(component.isExpired('2026-12-14')).toBe(true);
+
+    vi.setSystemTime(new Date(2026, 11, 16, 0, 30)); // just after local midnight
+    expect(component.isExpired('2026-12-15')).toBe(true);
+    expect(component.isExpired(undefined)).toBe(false);
+  });
+});
