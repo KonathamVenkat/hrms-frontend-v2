@@ -170,7 +170,7 @@
     <app-discard-changes [kind]="discard.kind()" (keep)="discard.keep()" (discard)="discardChanges()" />
   }
   <div
-      class="modal"
+      class="modal modal-xwide"
       [appAccessibleDialog]="'ba-modal-title'"
       (dialogClosed)="requestClose()"
       cdkTrapFocus
@@ -202,7 +202,7 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <div class="modal-body">
+        <div class="modal-body fields-grid">
           <div class="field-row">
             <div class="field">
               <label for="ba-bank"
@@ -253,7 +253,7 @@
             }
           </div>
 
-          <div class="field">
+          <div class="field field-wide">
             <label for="ba-holder">{{
               'employee.bankAccounts.fields.accountHolderName' | translate
             }}</label>

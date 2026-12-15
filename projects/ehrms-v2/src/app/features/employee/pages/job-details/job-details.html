@@ -422,7 +422,7 @@
     <app-discard-changes [kind]="discard.kind()" (keep)="discard.keep()" (discard)="discardChanges()" />
   }
   <div
-      class="modal"
+      class="modal modal-xwide"
       [appAccessibleDialog]="'jd-modal-title'"
       (dialogClosed)="requestClose()"
       cdkTrapFocus
@@ -455,7 +455,7 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <div class="modal-body">
+        <div class="modal-body fields-grid">
           <!-- ── Section: Organisation ──────────────────── -->
           <div class="form-section-title">{{ 'employee.jobDetails.sections.organisation' | translate }}</div>
 
@@ -695,7 +695,7 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field field-wide">
             <label for="jd-current-work-address">{{ 'employee.jobDetails.fields.currentWorkAddress' | translate }}</label>
             <input id="jd-current-work-address" formControlName="currentWorkAddress" maxlength="300" />
           </div>
@@ -709,7 +709,7 @@
           </div>
 
           <!-- ── Remarks ─────────────────────────────────── -->
-          <div class="field">
+          <div class="field field-full">
             <label for="jd-remarks">{{ 'employee.jobDetails.fields.remarks' | translate }}</label>
             <textarea
               id="jd-remarks"

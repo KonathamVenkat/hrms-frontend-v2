@@ -888,6 +888,53 @@ html[dir='rtl'] * {
   padding: var(--space-5);
   overflow-y: auto;
 }
+/* Employee forms: .modal-xwide widens a form modal; .fields-grid lays fields 4 per line, 2 on tablets,
+   1 on phones. .field-row pairs dissolve into the grid. */
+.modal.modal-xwide {
+  max-inline-size: 1180px;
+}
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+}
+.fields-grid > .field-row {
+  display: contents;
+}
+.fields-grid > .form-section-title {
+  grid-column: 1 / -1;
+  margin-block-start: var(--space-2);
+}
+.fields-grid > .form-section-title:first-child {
+  margin-block-start: 0;
+}
+.fields-grid > .field-wide,
+.fields-grid > .field-row > .field-wide,
+.fields-grid > app-grade-increment-fields {
+  grid-column: span 2;
+}
+.fields-grid > .field-full,
+.fields-grid > .field-row > .field-full,
+.fields-grid > .toggle-item,
+.fields-grid > .drop-zone {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1099px) {
+  .fields-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fields-grid > .field-wide,
+  .fields-grid > .field-row > .field-wide,
+  .fields-grid > app-grade-increment-fields {
+    grid-column: 1 / -1;
+  }
+}
 .modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -3125,11 +3172,6 @@ html:lang(ar) app-employee-form .field :is(input, select, textarea):not([type='c
 .continue-hint {
   margin: 0;
   color: var(--text-muted, inherit);
-}
-
-/* A modal with a wide form (identity details). */
-.modal.modal-wide {
-  max-inline-size: 880px;
 }
 
 /* ── Clear filters: quiet tonal secondary, used in every filter bar (the filled Search stays the one primary) ── */

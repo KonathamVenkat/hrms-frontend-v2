@@ -121,6 +121,9 @@
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
+.card-body.fields-grid {
+  display: grid;
+}
 
 /* Arabic name inputs always type right-to-left, whatever the UI language. */
 input[dir='rtl'] {

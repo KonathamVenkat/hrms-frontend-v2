@@ -58,7 +58,7 @@
           <span class="material-icons" aria-hidden="true">person</span>
           {{ 'employee.form.personalInfoTitle' | translate }}
         </div>
-        <div class="card-body">
+        <div class="card-body fields-grid">
           <div class="field-row">
             <div class="field">
               <label for="ef-first-name"
@@ -203,7 +203,7 @@
           </div>
 
           <div class="field-row">
-            <div class="field">
+            <div class="field field-wide">
               <label for="ef-place-of-birth">{{ 'employee.form.placeOfBirth' | translate }}</label>
               <input
                 id="ef-place-of-birth"
@@ -215,7 +215,7 @@
           </div>
 
           <div class="field-row">
-            <div class="field">
+            <div class="field field-full">
               <label for="ef-notes">{{ 'employee.form.notes' | translate }}</label>
               <textarea
                 id="ef-notes"
@@ -492,7 +492,7 @@
             <span class="card-hint">{{ 'employee.form.systemAccessHintCreate' | translate }}</span>
           }
         </div>
-        <div class="card-body">
+        <div class="card-body fields-grid">
           <div class="field-row">
             <!-- Role — editable on create; on edit, HR_ADMIN only -->
             <div class="field">

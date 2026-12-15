@@ -378,7 +378,6 @@
   border-block-end: 1px solid var(--mat-sys-outline-variant);
   font-weight: 700;
 }
-
 @media (max-width: 600px) {
   .info-label,
   .tl-label {

@@ -192,7 +192,7 @@
     <app-discard-changes [kind]="discard.kind()" (keep)="discard.keep()" (discard)="discardChanges()" />
   }
   <div
-      class="modal"
+      class="modal modal-xwide"
       [appAccessibleDialog]="'doc-modal-title'"
       (dialogClosed)="requestClose()"
       cdkTrapFocus
@@ -216,7 +216,7 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <div class="modal-body">
+        <div class="modal-body fields-grid">
           <!-- File drop zone (upload only) -->
           @if (!isEditMode()) {
             <div
@@ -284,7 +284,7 @@
                 <span class="field-error" id="fe-docTypeId">{{ getError('docTypeId') }}</span>
               }
             </div>
-            <div class="field">
+            <div class="field field-wide">
               <label for="doc-name">{{ 'employee.documents.fields.documentName' | translate }} <span class="req">*</span></label>
               <input id="doc-name" formControlName="documentName" [placeholder]="'employee.documents.fields.documentNamePlaceholder' | translate" />
               @if (isInvalid('documentName')) {
@@ -318,7 +318,7 @@
           </div>
 
           <!-- Notes -->
-          <div class="field">
+          <div class="field field-full">
             <label for="doc-notes">{{ 'employee.documents.fields.notes' | translate }}</label>
             <textarea id="doc-notes" formControlName="notes" [placeholder]="'employee.documents.fields.notesPlaceholder' | translate" rows="2"></textarea>
           </div>
