@@ -21,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EmployeeService } from '../../services/employee';
 import { EmployeeCompleteness, EmployeeDetailData } from '../../models/employee';
 import { JobDetailsComponent } from '../job-details/job-details';
+import { EmployeeExitDetails } from '../../components/employee-exit-details/employee-exit-details';
 import { EmployeeAddressesComponent } from '../employee-addresses/employee-addresses';
 import { EmployeeIdentityComponent } from '../employee-identity/employee-identity';
 import { EmployeeBankAccountsComponent } from '../employee-bank-accounts/employee-bank-accounts';
@@ -74,6 +75,7 @@ type DetailTab =
   selector: 'app-employee-detail',
   imports: [
     JobDetailsComponent,
+    EmployeeExitDetails,
     EmployeeAddressesComponent,
     EmployeeIdentityComponent,
     EmployeeBankAccountsComponent,
@@ -280,6 +282,8 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
 
   // ── Deactivate / Reactivate (HR_ADMIN only) ────────────────
   isHrAdmin = signal(false);
+  /** HR_ADMIN or HR_MANAGER: may see the exit details (go-live list M5). */
+  isHrStaff = signal(false);
   showConfirm = signal(false);
   confirmBusy = signal(false);
   confirmError = signal<string | null>(null);
@@ -359,6 +363,7 @@ export class EmployeeDetail implements OnInit, HasUnsavedChanges {
 
   ngOnInit(): void {
     this.isHrAdmin.set(this.auth.getRole() === 'HR_ADMIN');
+    this.isHrStaff.set(this.auth.hasAnyRole('HR_ADMIN', 'HR_MANAGER'));
 
     // "My profile" (/app/profile) shows the signed-in user's own record.
     if (this.route.snapshot.data['self']) {

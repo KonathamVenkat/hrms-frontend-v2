@@ -1,0 +1,79 @@
+<section aria-labelledby="dash-expiring">
+  <h2 id="dash-expiring" class="section-title">{{ 'dashboard.expiring.title' | translate }}</h2>
+  <mat-card appearance="outlined" class="expiring-card">
+    <mat-card-content>
+      @if (loading() && rows().length === 0) {
+        <div class="loading-wrap" role="status">
+          <div class="spinner"></div>
+          <span>{{ 'employee.info.loading' | translate }}</span>
+        </div>
+      } @else if (loadFailed()) {
+        <div class="alert alert-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          {{ 'dashboard.expiring.loadFailed' | translate }}
+          <button type="button" class="btn-cancel btn-retry" (click)="load()">
+            {{ 'employee.info.retry' | translate }}
+          </button>
+        </div>
+      } @else if (rows().length === 0) {
+        <div class="empty-state">
+          <mat-icon aria-hidden="true">event_available</mat-icon>
+          <p>{{ 'dashboard.expiring.empty' | translate }}</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="expiring-table">
+            <caption class="visually-hidden">
+              {{
+                'dashboard.expiring.title' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'dashboard.expiring.employee' | translate }}</th>
+                <th scope="col">{{ 'dashboard.expiring.document' | translate }}</th>
+                <th scope="col">{{ 'dashboard.expiring.expires' | translate }}</th>
+                <th scope="col">{{ 'dashboard.expiring.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody [attr.aria-busy]="loading()">
+              @for (r of rows(); track r.key) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/app/employee/detail', r.employeeId]">{{
+                      r.employeeName
+                    }}</a>
+                    <span class="code">{{ r.employeeCode }}</span>
+                  </td>
+                  <td>{{ 'dashboard.expiring.types.' + r.documentType | translate }}</td>
+                  <td>{{ r.date }}</td>
+                  <td>
+                    @if (r.expired) {
+                      <span class="status status-expired">{{
+                        'dashboard.expiring.expiredAgo' | translate: { days: r.days }
+                      }}</span>
+                    } @else {
+                      <span class="status status-soon">{{
+                        'dashboard.expiring.inDays' | translate: { days: r.days }
+                      }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (total() > pageSize) {
+          <mat-paginator
+            [length]="total()"
+            [pageIndex]="page()"
+            [pageSize]="pageSize"
+            [hidePageSize]="true"
+            [attr.aria-label]="'dashboard.expiring.pages' | translate"
+            (page)="onPage($event)"
+          />
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

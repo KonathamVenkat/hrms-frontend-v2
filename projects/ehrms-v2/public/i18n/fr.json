@@ -325,7 +325,8 @@
       "continueTo": "Continuer vers {{tab}}",
       "continueBlocked": "Enregistrez les informations obligatoires de cet onglet pour continuer.",
       "continueReady": "Informations obligatoires enregistrées. Vous pouvez continuer.",
-      "tabLocked": "Enregistrez d’abord les informations obligatoires des onglets précédents."
+      "tabLocked": "Enregistrez d’abord les informations obligatoires des onglets précédents.",
+      "retirementDate": "Date de retraite"
     },
     "addresses": {
       "title": "Adresses",
@@ -502,7 +503,11 @@
         "workPermitExpiry": "Expiration du permis de travail",
         "nationalIdType": "Type de pièce d'identité nationale",
         "nationalIdIssueDate": "Date de délivrance de la pièce d'identité",
+        "nationalIdExpiryDate": "Date d'expiration de la pièce d'identité",
         "nationalIdIssuePlace": "Lieu de délivrance de la pièce d'identité",
+        "passportIssueDate": "Date de délivrance du passeport",
+        "passportExpiryDate": "Date d'expiration du passeport",
+        "passportIssuePlace": "Lieu de délivrance du passeport",
         "residenceDate": "Date de résidence",
         "residencePlace": "Lieu de résidence",
         "residenceValidUntil": "Résidence valable jusqu'au"
@@ -529,6 +534,7 @@
         "workPermitNumber": "Référence du permis de travail",
         "nationalIdType": "ex. Par naissance",
         "nationalIdIssuePlace": "ex. Omdurman",
+        "passportIssuePlace": "ex. Djouba",
         "residencePlace": "ex. Wad Balal"
       },
       "saving": "Enregistrement...",
@@ -539,6 +545,9 @@
         "visaDates": "La date d'expiration du visa ne peut pas précéder sa date de délivrance.",
         "residenceDates": "La date de fin de validité de la résidence ne peut pas précéder la date de résidence.",
         "futureIssue": "La date de délivrance de la pièce d'identité ne peut pas être dans le futur.",
+        "nationalIdDates": "La date d'expiration de la pièce d'identité ne peut pas précéder sa date de délivrance.",
+        "passportDates": "La date d'expiration du passeport ne peut pas précéder sa date de délivrance.",
+        "passportFutureIssue": "La date de délivrance du passeport ne peut pas être dans le futur.",
         "rules": {
           "IDENTITY_NOT_ACCEPTED": "Ces informations d'identité n'ont pas pu être enregistrées. Vérifiez les numéros ou contactez les RH.",
           "DUPLICATE_NATIONAL_ID": "Cette pièce d’identité est déjà enregistrée pour un autre employé.",
@@ -546,7 +555,10 @@
           "DUPLICATE_VISA": "Ce numéro de visa est déjà enregistré pour un autre employé.",
           "DUPLICATE_WORK_PERMIT": "Ce numéro de permis de travail est déjà enregistré pour un autre employé.",
           "VERSION_REQUIRED": "Les informations d'identité ont changé ou n'ont pas été chargées complètement. Rechargez puis réessayez.",
-          "conflict": "Quelqu'un d'autre a modifié ces informations d'identité. Rechargez puis réessayez."
+          "INVALID_PASSPORT_DATES": "La date d'expiration du passeport ne peut pas précéder sa date de délivrance.",
+          "INVALID_PASSPORT_ISSUE_DATE": "La date de délivrance du passeport ne peut pas être dans le futur.",
+          "conflict": "Quelqu'un d'autre a modifié ces informations d'identité. Rechargez puis réessayez.",
+          "INVALID_NATIONAL_ID_EXPIRY": "La date d'expiration de la pièce d'identité ne peut pas précéder sa date de délivrance."
         }
       },
       "success": {
@@ -859,7 +871,8 @@
           "LANGUAGE_LEVEL_INACTIVE": "Ce niveau de langue n’est plus actif. Choisissez-en un autre.",
           "INVALID_DATE_RANGE": "La date de fin ne peut pas précéder la date de début.",
           "DUPLICATE_LANGUAGE": "Cette langue est déjà enregistrée pour l’employé. Si elle a été désactivée, activez-la plutôt.",
-          "RECORD_INACTIVE": "Un enregistrement désactivé ne peut pas être modifié. Activez-le d’abord."
+          "RECORD_INACTIVE": "Un enregistrement désactivé ne peut pas être modifié. Activez-le d’abord.",
+          "EMERGENCY_CONTACT_LIMIT": "Un employé peut avoir au maximum deux contacts d'urgence. Désactivez-en un d'abord."
         }
       },
       "fields": {
@@ -897,7 +910,10 @@
         "place": "Lieu",
         "email": "E-mail",
         "workAddress": "Adresse du lieu de travail",
-        "workPhone": "Téléphone professionnel"
+        "workPhone": "Téléphone professionnel",
+        "fullName": "Nom complet",
+        "fullNameAr": "Nom complet en arabe",
+        "altPhone": "Deuxième téléphone"
       },
       "dependants": {
         "title": "Personnes à charge",
@@ -940,6 +956,69 @@
         "edit": "Modifier la référence",
         "emptyTitle": "Aucune référence enregistrée",
         "emptyHint": "Ajoutez des personnes qui peuvent se porter garantes de l’employé."
+      },
+      "emergencyContacts": {
+        "title": "Contacts d'urgence",
+        "add": "Ajouter un contact d'urgence",
+        "edit": "Modifier le contact d'urgence",
+        "emptyTitle": "Aucun contact d'urgence enregistré",
+        "emptyHint": "Ajoutez jusqu'à deux personnes à appeler en cas d'urgence.",
+        "limitHint": "Deux contacts d'urgence sont enregistrés, le maximum autorisé. Désactivez-en un pour en ajouter un autre."
+      }
+    },
+    "beneficiaries": {
+      "title": "Bénéficiaires",
+      "intro": "Qui reçoit les indemnités de fin de service et de décès, et dans quelle part. Choisis parmi les membres de la famille.",
+      "edit": "Modifier les parts",
+      "save": "Enregistrer les parts",
+      "saved": "Les bénéficiaires ont été enregistrés.",
+      "loadFailed": "Impossible de charger les bénéficiaires. Vérifiez votre connexion et réessayez.",
+      "emptyTitle": "Aucun bénéficiaire enregistré",
+      "emptyHint": "Ajoutez d'abord la famille, puis choisissez qui reçoit quelle part.",
+      "incomplete": "Les parts totalisent {{total}} % ou incluent une personne qui n'est plus active ou en vie. Les RH doivent les corriger à exactement 100 %.",
+      "notEligible": "N'est plus éligible",
+      "name": "Nom",
+      "share": "Part",
+      "total": "Total",
+      "totalNow": "Total : {{total}} %",
+      "mustBe100": "doit être exactement 100 %",
+      "editHint": "Saisissez un pourcentage pour chaque personne qui doit recevoir une part. Laissez les autres vides. Laissez tout vide pour retirer tous les bénéficiaires.",
+      "noFamily": "Aucun membre de la famille actif et en vie n'est enregistré. Ajoutez-les d'abord dans cet onglet.",
+      "errors": {
+        "rules": {
+          "BENEFICIARY_SHARES_TOTAL": "Les parts doivent totaliser exactement 100 %.",
+          "BENEFICIARY_NOT_ELIGIBLE": "Seul un membre de la famille actif et en vie peut être bénéficiaire. Rechargez et réessayez.",
+          "BENEFICIARY_DUPLICATE": "Le même membre de la famille figure deux fois."
+        }
+      }
+    },
+    "exit": {
+      "title": "Détails du départ",
+      "edit": "Enregistrer le départ",
+      "save": "Enregistrer",
+      "saved": "Les détails du départ ont été enregistrés.",
+      "loadFailed": "Impossible de charger les détails du départ. Vérifiez votre connexion et réessayez.",
+      "emptyTitle": "Aucun départ enregistré",
+      "lastWorkingDate": "Dernier jour travaillé",
+      "exitDate": "Date de départ",
+      "exitReason": "Motif du départ",
+      "clearanceStatus": "Quitus",
+      "clearanceAuto": "En attente dès qu'une date de départ est saisie",
+      "eligibleForRehire": "Réembauchable",
+      "rehireYes": "Oui",
+      "rehireNo": "Non",
+      "rehireUndecided": "Non décidé",
+      "reasonHint": "Visible uniquement par les RH. 500 caractères au maximum.",
+      "clearance": {
+        "PENDING": "En attente",
+        "CLEARED": "Accordé"
+      },
+      "errors": {
+        "datesOrder": "Le dernier jour travaillé ne peut pas être après la date de départ.",
+        "rules": {
+          "EXIT_BEFORE_HIRE": "Les dates de départ ne peuvent pas précéder la date d'embauche.",
+          "EXIT_DATES_ORDER": "Le dernier jour travaillé ne peut pas être après la date de départ."
+        }
       }
     }
   },
@@ -1070,6 +1149,26 @@
     },
     "system": {
       "hint": "Utilisez le menu Admin Config de la barre latérale pour gérer les données de référence."
+    },
+    "expiring": {
+      "title": "Expire bientôt",
+      "loadFailed": "Impossible de charger les documents qui expirent. Vérifiez votre connexion et réessayez.",
+      "empty": "Rien n'expire dans les 60 prochains jours.",
+      "employee": "Employé",
+      "document": "Document",
+      "expires": "Expire le",
+      "status": "Statut",
+      "inDays": "Dans {{days}} jours",
+      "expiredAgo": "Expiré depuis {{days}} jours",
+      "pages": "Pages des documents qui expirent",
+      "types": {
+        "NATIONAL_ID": "Pièce d'identité",
+        "PASSPORT": "Passeport",
+        "VISA": "Visa",
+        "WORK_PERMIT": "Permis de travail",
+        "RESIDENCE": "Résidence",
+        "CONTRACT": "Contrat"
+      }
     }
   },
   "leave": {
@@ -2761,6 +2860,16 @@
       "monthlyAmount": "Montant mensuel (SSP)",
       "monthlyAmountHint": "Un nouveau montant s'applique aux salaires attribués à partir de maintenant ; les salaires enregistrés gardent le leur.",
       "monthlyAmountMin": "Saisissez un montant supérieur à zéro."
+    },
+    "employmentPolicy": {
+      "title": "Politique d'emploi",
+      "intro": "L'âge de la retraite fixe la date de retraite de chaque employé : date de naissance plus cet âge.",
+      "retirementAge": "Âge de la retraite (ans)",
+      "hint": "Entre 50 et 75. Un changement s'applique immédiatement à tous les employés.",
+      "range": "Saisissez un nombre entier de 50 à 75.",
+      "save": "Enregistrer",
+      "saved": "L'âge de la retraite a été enregistré.",
+      "loadFailed": "Impossible de charger la politique d'emploi. Vérifiez votre connexion et réessayez."
     }
   },
   "recruitment": {

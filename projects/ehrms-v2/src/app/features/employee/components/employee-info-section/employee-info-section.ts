@@ -114,7 +114,8 @@ function buildForm(
 @Component({
   selector: 'app-employee-info-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DiscardChanges, 
+  imports: [
+    DiscardChanges,
     ReactiveFormsModule,
     FieldA11yDirective,
     DateInput,
@@ -150,12 +151,21 @@ export class EmployeeInfoSection<R extends InfoRecord> implements OnInit {
   readonly requirementMet = computed(
     () =>
       this.loaded() &&
-      (this.readOnly() || this.config().required !== true || this.records().some((r) => r.isActive)),
+      (this.readOnly() ||
+        this.config().required !== true ||
+        this.records().some((r) => r.isActive)),
   );
   /** False until the records have been read once; the page's tab lock reads this before the inputs exist. */
   private readonly loaded = signal(false);
   /** The "unsaved changes" question: asked when this form is closed after something was typed. */
-  readonly discard = new DiscardPrompt(() => this.showModal() && (this.form().dirty), () => !this.isEditMode() && !this.loading() && this.config().required === true && !this.records().some((r) => r.isActive));
+  readonly discard = new DiscardPrompt(
+    () => this.showModal() && this.form().dirty,
+    () =>
+      !this.isEditMode() &&
+      !this.loading() &&
+      this.config().required === true &&
+      !this.records().some((r) => r.isActive),
+  );
   isEditMode = signal(false);
   private editing = signal<R | null>(null);
   confirmItem = signal<Row<R> | null>(null);
@@ -173,7 +183,9 @@ export class EmployeeInfoSection<R extends InfoRecord> implements OnInit {
    * picks a language, before its texts arrive, so a card built then would keep the previous language's words.
    */
   private readonly textsReady = toSignal(
-    merge(this.translate.onLangChange, this.translate.onTranslationChange).pipe(map(() => Date.now())),
+    merge(this.translate.onLangChange, this.translate.onTranslationChange).pipe(
+      map(() => Date.now()),
+    ),
     { initialValue: 0 },
   );
 
@@ -194,6 +206,11 @@ export class EmployeeInfoSection<R extends InfoRecord> implements OnInit {
   });
   readonly activeRows = computed(() => this.rows().filter((r) => r.record.isActive));
   readonly inactiveRows = computed(() => this.rows().filter((r) => !r.record.isActive));
+  /** The section holds as many active records as it may (emergency contacts: two). */
+  readonly atLimit = computed(() => {
+    const max = this.config().maxActive;
+    return max !== undefined && this.activeRows().length >= max;
+  });
 
   /** Dropdown choices by field name: the active values, plus the one a record already holds if it was switched off since. */
   readonly selectOptions = computed<Record<string, SelectOption[]>>(() => {

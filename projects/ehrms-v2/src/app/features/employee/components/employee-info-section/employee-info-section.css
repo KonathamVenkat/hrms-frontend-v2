@@ -27,6 +27,19 @@
   gap: var(--space-2, 8px);
 }
 
+/* Add button plus, at a section's limit, the reason it is disabled (text, not colour alone). */
+.add-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+
+.limit-hint {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .info-icon {
   --tile-a: #a78bfa;
   --tile-b: #7c3aed;
@@ -130,19 +143,28 @@
   font-weight: 600;
 }
 
+/* 4 fields per line, 2 on tablets, 1 on phones; a wide field takes two cells. */
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4, 16px);
 }
 
 .field-wide {
-  grid-column: 1 / -1;
+  grid-column: span 2;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 1099px) {
+  .info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
   .info-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .field-wide {
+    grid-column: 1 / -1;
   }
 }
 

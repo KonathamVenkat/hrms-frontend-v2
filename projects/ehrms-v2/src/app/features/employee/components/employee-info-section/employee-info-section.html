@@ -11,10 +11,23 @@
       }}</span>
     </div>
     @if (!readOnly()) {
-      <button type="button" class="btn-add" (click)="openAdd()">
-        <span class="material-icons" aria-hidden="true">add</span>
-        {{ prefix() + '.add' | translate }}
-      </button>
+      <div class="add-wrap">
+        <button
+          type="button"
+          class="btn-add"
+          [disabled]="atLimit()"
+          [attr.aria-describedby]="atLimit() ? 'limit-hint-' + config().key : null"
+          (click)="openAdd()"
+        >
+          <span class="material-icons" aria-hidden="true">add</span>
+          {{ prefix() + '.add' | translate }}
+        </button>
+        @if (atLimit()) {
+          <span class="limit-hint" [id]="'limit-hint-' + config().key">{{
+            prefix() + '.limitHint' | translate
+          }}</span>
+        }
+      </div>
     }
   </div>
 
@@ -127,6 +140,8 @@
                 type="button"
                 class="btn-add-sm"
                 data-testid="activate"
+                [disabled]="atLimit()"
+                [attr.aria-describedby]="atLimit() ? 'limit-hint-' + config().key : null"
                 [attr.aria-label]="('employee.info.activate' | translate) + ': ' + row.view.title"
                 (click)="openConfirm(row, 'activate')"
               >
@@ -147,9 +162,13 @@
 @if (showModal()) {
   <div class="modal-backdrop">
     @if (discard.asking()) {
-    <app-discard-changes [kind]="discard.kind()" (keep)="discard.keep()" (discard)="discardChanges()" />
-  }
-  <div
+      <app-discard-changes
+        [kind]="discard.kind()"
+        (keep)="discard.keep()"
+        (discard)="discardChanges()"
+      />
+    }
+    <div
       class="modal"
       [appAccessibleDialog]="'info-modal-title-' + config().key"
       (dialogClosed)="requestClose()"
@@ -162,13 +181,13 @@
         </h2>
         @if (!discard.mustFill()) {
           <button
-          type="button"
-          class="modal-close"
-          [attr.aria-label]="'common.close' | translate"
-          (click)="requestClose()"
-        >
-          <span class="material-icons" aria-hidden="true">close</span>
-        </button>
+            type="button"
+            class="modal-close"
+            [attr.aria-label]="'common.close' | translate"
+            (click)="requestClose()"
+          >
+            <span class="material-icons" aria-hidden="true">close</span>
+          </button>
         }
       </div>
 
@@ -269,8 +288,8 @@
         <div class="modal-footer">
           @if (!discard.mustFill()) {
             <button type="button" class="btn-cancel" (click)="requestClose()">
-            {{ 'common.cancel' | translate }}
-          </button>
+              {{ 'common.cancel' | translate }}
+            </button>
           }
           <button type="submit" class="btn-save" [disabled]="saving()">
             @if (saving()) {

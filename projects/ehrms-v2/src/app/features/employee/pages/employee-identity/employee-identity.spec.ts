@@ -20,7 +20,11 @@ function setup(identity: IdentityInfo) {
   const fixture = TestBed.createComponent(EmployeeIdentityComponent);
   fixture.componentRef.setInput('employeeId', identity.employeeId);
   fixture.detectChanges();
-  return { fixture, component: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
+  return {
+    fixture,
+    component: fixture.componentInstance,
+    el: fixture.nativeElement as HTMLElement,
+  };
 }
 
 describe('EmployeeIdentityComponent masking', () => {
@@ -51,7 +55,12 @@ describe('EmployeeIdentityComponent masking', () => {
   });
 
   it('keeps reveal and edit controls for a viewer who gets the real values', () => {
-    const real: IdentityInfo = { ...masked, nationalId: '123456789', biometricId: 'BIO12', masked: false };
+    const real: IdentityInfo = {
+      ...masked,
+      nationalId: '123456789',
+      biometricId: 'BIO12',
+      masked: false,
+    };
     const { component, el } = setup(real);
 
     expect(component.isMasked()).toBe(false);
@@ -63,7 +72,12 @@ describe('EmployeeIdentityComponent masking', () => {
   });
 
   it('shows real values but no edit controls to a viewer who may not change them', () => {
-    const real: IdentityInfo = { ...masked, nationalId: '123456789', biometricId: 'BIO12', masked: false };
+    const real: IdentityInfo = {
+      ...masked,
+      nationalId: '123456789',
+      biometricId: 'BIO12',
+      masked: false,
+    };
     const { fixture, component, el } = setup(real);
 
     fixture.componentRef.setInput('readOnly', true);
@@ -118,8 +132,136 @@ describe('EmployeeIdentityComponent national ID details and residence', () => {
     component.onSubmit();
 
     const payload = save.mock.calls[0][1];
-    expect(payload).toMatchObject({ nationalIdType: 'By birth', residencePlace: 'Wad Balal', residenceValidUntil: '2031-02-03', version: 4 });
+    expect(payload).toMatchObject({
+      nationalIdType: 'By birth',
+      residencePlace: 'Wad Balal',
+      residenceValidUntil: '2031-02-03',
+      version: 4,
+    });
     expect(payload.nationalIdIssuePlace).toBeUndefined();
+  });
+});
+
+describe('EmployeeIdentityComponent passport dates and place', () => {
+  const real: IdentityInfo = {
+    employeeIdentityId: 1,
+    employeeId: 5,
+    nationalId: '123456789',
+    passportNumber: 'P1234567',
+    passportIssueDate: '2022-03-01',
+    passportExpiryDate: '2032-02-28',
+    passportIssuePlace: 'Juba',
+    passportExpiringSoon: false,
+    masked: false,
+    version: 2,
+  };
+
+  it('opens the edit form with the passport dates and place filled in, and sends them on save', () => {
+    const { component } = setup(real);
+    const save = TestBed.inject(IdentityService).save as ReturnType<typeof vi.fn>;
+    save.mockReturnValue(of({ success: true, message: '', statusCode: 200, data: real }));
+
+    component.openEdit();
+    expect(component.form.getRawValue()).toMatchObject({
+      passportIssueDate: '2022-03-01',
+      passportExpiryDate: '2032-02-28',
+      passportIssuePlace: 'Juba',
+    });
+    component.form.patchValue({ passportIssuePlace: '' });
+    component.onSubmit();
+
+    const payload = save.mock.calls[0][1];
+    expect(payload).toMatchObject({
+      passportIssueDate: '2022-03-01',
+      passportExpiryDate: '2032-02-28',
+    });
+    expect(payload.passportIssuePlace).toBeUndefined();
+  });
+
+  it('refuses an expiry before the issue date, and an issue date in the future, under the right field', () => {
+    const { component } = setup(real);
+    component.openEdit();
+
+    component.form.patchValue({
+      passportIssueDate: '2022-03-01',
+      passportExpiryDate: '2022-02-28',
+    });
+    component.form.markAllAsTouched();
+    expect(component.isInvalid('passportExpiryDate')).toBe(true);
+    expect(component.form.hasError('passportDates')).toBe(true);
+
+    component.form.patchValue({ passportIssueDate: '2999-01-01', passportExpiryDate: '' });
+    expect(component.isInvalid('passportIssueDate')).toBe(true);
+    expect(component.form.hasError('passportFutureIssue')).toBe(true);
+
+    component.form.patchValue({
+      passportIssueDate: '2022-03-01',
+      passportExpiryDate: '2022-03-01',
+    });
+    expect(component.form.hasError('passportDates')).toBe(false);
+    expect(component.form.hasError('passportFutureIssue')).toBe(false);
+  });
+
+  it('marks an expired passport, and one running out soon, on the passport card', () => {
+    const expired = setup({ ...real, passportExpiryDate: '2020-01-01' }).el;
+    expect(expired.querySelector('.passport-card .tag-expired')).not.toBeNull();
+    TestBed.resetTestingModule();
+
+    const soon = setup({ ...real, passportExpiringSoon: true }).el;
+    expect(soon.querySelector('.passport-card .tag-soon')).not.toBeNull();
+    expect(soon.querySelector('.passport-card .tag-expired')).toBeNull();
+  });
+});
+
+describe('EmployeeIdentityComponent national ID expiry', () => {
+  const real: IdentityInfo = {
+    employeeIdentityId: 1,
+    employeeId: 5,
+    nationalId: '123456789',
+    passportNumber: 'P1234567',
+    nationalIdIssueDate: '2021-06-01',
+    nationalIdExpiryDate: '2031-05-31',
+    nationalIdExpiringSoon: false,
+    masked: false,
+    version: 2,
+  };
+
+  it('opens the edit form with the expiry filled in, and sends it on save', () => {
+    const { component } = setup(real);
+    const save = TestBed.inject(IdentityService).save as ReturnType<typeof vi.fn>;
+    save.mockReturnValue(of({ success: true, message: '', statusCode: 200, data: real }));
+
+    component.openEdit();
+    expect(component.form.getRawValue().nationalIdExpiryDate).toBe('2031-05-31');
+    component.onSubmit();
+
+    expect(save.mock.calls[0][1].nationalIdExpiryDate).toBe('2031-05-31');
+  });
+
+  it('refuses an expiry before the issue date under the expiry field, but accepts the same day', () => {
+    const { component } = setup(real);
+    component.openEdit();
+
+    component.form.patchValue({
+      nationalIdIssueDate: '2021-06-01',
+      nationalIdExpiryDate: '2021-05-31',
+    });
+    component.form.markAllAsTouched();
+    expect(component.isInvalid('nationalIdExpiryDate')).toBe(true);
+    expect(component.form.hasError('nationalIdDates')).toBe(true);
+
+    component.form.patchValue({ nationalIdExpiryDate: '2021-06-01' });
+    expect(component.form.hasError('nationalIdDates')).toBe(false);
+  });
+
+  it('marks an expired national ID, and one running out soon, on the national ID card', () => {
+    const expired = setup({ ...real, nationalIdExpiryDate: '2020-01-01' }).el;
+    expect(expired.querySelector('.national-id-card .tag-expired')).not.toBeNull();
+    TestBed.resetTestingModule();
+
+    const soon = setup({ ...real, nationalIdExpiringSoon: true }).el;
+    expect(soon.querySelector('.national-id-card .tag-soon')).not.toBeNull();
+    expect(soon.querySelector('.national-id-card .tag-expired')).toBeNull();
   });
 });
 
@@ -224,7 +366,9 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
   function save(identity: IdentityInfo) {
     const ctx = setup(identity);
     const service = TestBed.inject(IdentityService).save as ReturnType<typeof vi.fn>;
-    service.mockReturnValue(of({ success: true, message: '', statusCode: 200, data: { ...identity, nationalId: 'X' } }));
+    service.mockReturnValue(
+      of({ success: true, message: '', statusCode: 200, data: { ...identity, nationalId: 'X' } }),
+    );
     return { ...ctx, service };
   }
 
@@ -251,7 +395,9 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
     expect(service).not.toHaveBeenCalled();
     expect(component.saving()).toBe(false);
     expect(el.querySelector('#fe-nationalId')?.textContent).toContain('common.validation.required');
-    expect(el.querySelector('#fe-passportNumber')?.textContent).toContain('common.validation.required');
+    expect(el.querySelector('#fe-passportNumber')?.textContent).toContain(
+      'common.validation.required',
+    );
     expect(el.querySelector('#id-national-id')?.getAttribute('aria-invalid')).toBe('true');
   });
 
@@ -264,7 +410,9 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
 
     expect(service).not.toHaveBeenCalled();
     expect(el.querySelector('#fe-nationalId')).toBeNull();
-    expect(el.querySelector('#fe-passportNumber')?.textContent).toContain('common.validation.required');
+    expect(el.querySelector('#fe-passportNumber')?.textContent).toContain(
+      'common.validation.required',
+    );
 
     component.form.patchValue({ nationalId: '', passportNumber: 'P1234567' });
     component.onSubmit();
@@ -293,7 +441,10 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
     component.onSubmit();
 
     expect(service).toHaveBeenCalledTimes(1);
-    expect(service.mock.calls[0][1]).toMatchObject({ nationalId: '123456789', passportNumber: 'P1234567' });
+    expect(service.mock.calls[0][1]).toMatchObject({
+      nationalId: '123456789',
+      passportNumber: 'P1234567',
+    });
   });
 
   it('does not let a saved record lose either number', () => {
@@ -310,7 +461,11 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
   it('refuses text longer than the server allows, field by field, with a message', () => {
     const { component, fixture, el, service } = save(saved);
     component.openEdit();
-    component.form.patchValue({ visaType: 'v'.repeat(51), nationalIdType: 'n'.repeat(41), taxId: 't'.repeat(201) });
+    component.form.patchValue({
+      visaType: 'v'.repeat(51),
+      nationalIdType: 'n'.repeat(41),
+      taxId: 't'.repeat(201),
+    });
 
     component.onSubmit();
     fixture.detectChanges();
@@ -347,8 +502,12 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
     fixture.detectChanges();
 
     expect(service).not.toHaveBeenCalled();
-    expect(el.querySelector('#fe-visaExpiryDate')?.textContent).toContain('employee.identity.errors.visaDates');
-    expect(el.querySelector('#fe-residenceValidUntil')?.textContent).toContain('employee.identity.errors.residenceDates');
+    expect(el.querySelector('#fe-visaExpiryDate')?.textContent).toContain(
+      'employee.identity.errors.visaDates',
+    );
+    expect(el.querySelector('#fe-residenceValidUntil')?.textContent).toContain(
+      'employee.identity.errors.residenceDates',
+    );
   });
 
   it('accepts a visa that expires the day it was issued', () => {
@@ -370,7 +529,9 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
     fixture.detectChanges();
 
     expect(service).not.toHaveBeenCalled();
-    expect(el.querySelector('#fe-nationalIdIssueDate')?.textContent).toContain('employee.identity.errors.futureIssue');
+    expect(el.querySelector('#fe-nationalIdIssueDate')?.textContent).toContain(
+      'employee.identity.errors.futureIssue',
+    );
   });
 
   it('does not send a second save while one is in flight', () => {
@@ -409,7 +570,13 @@ describe('EmployeeIdentityComponent mandatory numbers and validation', () => {
 
 describe('EmployeeIdentityComponent Close buttons', () => {
   const none: IdentityInfo = { employeeId: 5, masked: false };
-  const saved: IdentityInfo = { employeeIdentityId: 1, employeeId: 5, nationalId: '123456789', masked: false, version: 1 };
+  const saved: IdentityInfo = {
+    employeeIdentityId: 1,
+    employeeId: 5,
+    nationalId: '123456789',
+    masked: false,
+    version: 1,
+  };
 
   it('hides the X and Cancel while the first identity record is not saved yet, and keeps Save', () => {
     const { component, fixture, el } = setup(none);

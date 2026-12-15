@@ -1,0 +1,31 @@
+.policy-page {
+  max-inline-size: 640px;
+  padding: var(--space-4, 16px);
+}
+
+.policy-intro {
+  color: var(--mat-sys-on-surface-variant);
+  margin-block-end: var(--space-4, 16px);
+}
+
+.policy-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4, 16px);
+  padding: var(--space-4, 16px);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+}
+
+.field input {
+  inline-size: 8rem;
+  min-block-size: 44px;
+}

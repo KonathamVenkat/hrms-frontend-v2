@@ -4,7 +4,10 @@
     <div class="header-left">
       <h2 class="section-title">{{ 'employee.identity.title' | translate }}</h2>
       @if (hasData()) {
-        <span class="chip chip-saved"> <span class="material-icons" aria-hidden="true">verified</span> {{ 'employee.identity.savedChip' | translate }} </span>
+        <span class="chip chip-saved">
+          <span class="material-icons" aria-hidden="true">verified</span>
+          {{ 'employee.identity.savedChip' | translate }}
+        </span>
       } @else {
         <span class="chip chip-empty">{{ 'employee.identity.notFilledChip' | translate }}</span>
       }
@@ -25,12 +28,14 @@
   }
   @if (isMasked() && !loading()) {
     <div class="alert alert-info" role="status">
-      <span class="material-icons" aria-hidden="true">lock</span>{{ 'employee.identity.maskedNotice' | translate }}
+      <span class="material-icons" aria-hidden="true">lock</span
+      >{{ 'employee.identity.maskedNotice' | translate }}
     </div>
   }
   @if (readOnly() && !loading()) {
     <div class="alert alert-info" role="status">
-      <span class="material-icons" aria-hidden="true">info</span>{{ 'employee.identity.readOnlyHint' | translate }}
+      <span class="material-icons" aria-hidden="true">info</span
+      >{{ 'employee.identity.readOnlyHint' | translate }}
     </div>
   }
   @if (error() && !editMode()) {
@@ -60,7 +65,8 @@
         }
         @if (canEdit()) {
           <button class="btn-add-sm" (click)="openEdit()">
-            <span class="material-icons" aria-hidden="true">add</span> {{ 'employee.identity.addIdentityInfo' | translate }}
+            <span class="material-icons" aria-hidden="true">add</span>
+            {{ 'employee.identity.addIdentityInfo' | translate }}
           </button>
         }
       </div>
@@ -69,24 +75,46 @@
     @if (hasData() && identity()) {
       <div class="identity-grid">
         <!-- ── National Identity ───────────────────────── -->
-        <div class="info-card">
+        <div
+          class="info-card national-id-card"
+          [class.card-warning]="identity()!.nationalIdExpiringSoon"
+          [class.card-danger]="isExpired(identity()!.nationalIdExpiryDate)"
+        >
           <div class="info-card-header">
             <span class="material-icons" aria-hidden="true">perm_identity</span>
             {{ 'employee.identity.sections.nationalIdentity' | translate }}
+            @if (isExpired(identity()!.nationalIdExpiryDate)) {
+              <span class="expiry-tag tag-expired">{{
+                'employee.identity.expiredTag' | translate
+              }}</span>
+            } @else if (identity()!.nationalIdExpiringSoon) {
+              <span class="expiry-tag tag-soon">{{
+                'employee.identity.expiringSoonTag' | translate
+              }}</span>
+            }
           </div>
           <div class="info-card-body">
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.nationalId' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.nationalId' | translate
+              }}</span>
               <span class="info-value mono pii-value">
                 {{ displayValue(identity()!.nationalId, 'nationalId') }}
                 @if (identity()!.nationalId && !isMasked()) {
                   <button
                     type="button"
                     class="pii-toggle"
-                    [attr.aria-label]="(isRevealed('nationalId') ? 'employee.identity.pii.hideNationalId' : 'employee.identity.pii.showNationalId') | translate"
+                    [attr.aria-label]="
+                      (isRevealed('nationalId')
+                        ? 'employee.identity.pii.hideNationalId'
+                        : 'employee.identity.pii.showNationalId'
+                      ) | translate
+                    "
                     (click)="toggleReveal('nationalId')"
                   >
-                    <span class="material-icons" aria-hidden="true">{{ isRevealed('nationalId') ? 'visibility_off' : 'visibility' }}</span>
+                    <span class="material-icons" aria-hidden="true">{{
+                      isRevealed('nationalId') ? 'visibility_off' : 'visibility'
+                    }}</span>
                   </button>
                 }
               </span>
@@ -98,47 +126,85 @@
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.socialSecurity' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.socialSecurity' | translate
+              }}</span>
               <span class="info-value mono pii-value">
                 {{ displayValue(identity()!.socialSecurityNumber, 'socialSecurityNumber') }}
                 @if (identity()!.socialSecurityNumber && !isMasked()) {
                   <button
                     type="button"
                     class="pii-toggle"
-                    [attr.aria-label]="(isRevealed('socialSecurityNumber') ? 'employee.identity.pii.hideSsn' : 'employee.identity.pii.showSsn') | translate"
+                    [attr.aria-label]="
+                      (isRevealed('socialSecurityNumber')
+                        ? 'employee.identity.pii.hideSsn'
+                        : 'employee.identity.pii.showSsn'
+                      ) | translate
+                    "
                     (click)="toggleReveal('socialSecurityNumber')"
                   >
-                    <span class="material-icons" aria-hidden="true">{{ isRevealed('socialSecurityNumber') ? 'visibility_off' : 'visibility' }}</span>
+                    <span class="material-icons" aria-hidden="true">{{
+                      isRevealed('socialSecurityNumber') ? 'visibility_off' : 'visibility'
+                    }}</span>
                   </button>
                 }
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.biometricId' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.biometricId' | translate
+              }}</span>
               <span class="info-value mono pii-value">
                 {{ displayValue(identity()!.biometricId, 'biometricId') }}
                 @if (identity()!.biometricId && !isMasked()) {
                   <button
                     type="button"
                     class="pii-toggle"
-                    [attr.aria-label]="(isRevealed('biometricId') ? 'employee.identity.pii.hideBiometricId' : 'employee.identity.pii.showBiometricId') | translate"
+                    [attr.aria-label]="
+                      (isRevealed('biometricId')
+                        ? 'employee.identity.pii.hideBiometricId'
+                        : 'employee.identity.pii.showBiometricId'
+                      ) | translate
+                    "
                     (click)="toggleReveal('biometricId')"
                   >
-                    <span class="material-icons" aria-hidden="true">{{ isRevealed('biometricId') ? 'visibility_off' : 'visibility' }}</span>
+                    <span class="material-icons" aria-hidden="true">{{
+                      isRevealed('biometricId') ? 'visibility_off' : 'visibility'
+                    }}</span>
                   </button>
                 }
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.nationalIdType' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.nationalIdType' | translate
+              }}</span>
               <span class="info-value">{{ getValue(identity()!.nationalIdType) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.nationalIdIssueDate' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.nationalIdIssueDate' | translate
+              }}</span>
               <span class="info-value">{{ formatDate(identity()!.nationalIdIssueDate) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.nationalIdIssuePlace' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.nationalIdExpiryDate' | translate
+              }}</span>
+              <span
+                class="info-value"
+                [class.text-danger]="isExpired(identity()!.nationalIdExpiryDate)"
+                [class.text-warn]="
+                  identity()!.nationalIdExpiringSoon && !isExpired(identity()!.nationalIdExpiryDate)
+                "
+              >
+                {{ formatDate(identity()!.nationalIdExpiryDate) }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{
+                'employee.identity.fields.nationalIdIssuePlace' | translate
+              }}</span>
               <span class="info-value">{{ getValue(identity()!.nationalIdIssuePlace) }}</span>
             </div>
           </div>
@@ -150,21 +216,32 @@
             <span class="material-icons" aria-hidden="true">home</span>
             {{ 'employee.identity.sections.residence' | translate }}
             @if (isExpired(identity()!.residenceValidUntil)) {
-              <span class="expiry-tag tag-expired">{{ 'employee.identity.expiredTag' | translate }}</span>
+              <span class="expiry-tag tag-expired">{{
+                'employee.identity.expiredTag' | translate
+              }}</span>
             }
           </div>
           <div class="info-card-body">
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.residenceDate' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.residenceDate' | translate
+              }}</span>
               <span class="info-value">{{ formatDate(identity()!.residenceDate) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.residencePlace' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.residencePlace' | translate
+              }}</span>
               <span class="info-value">{{ getValue(identity()!.residencePlace) }}</span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.residenceValidUntil' | translate }}</span>
-              <span class="info-value" [class.text-danger]="isExpired(identity()!.residenceValidUntil)">
+              <span class="info-label">{{
+                'employee.identity.fields.residenceValidUntil' | translate
+              }}</span>
+              <span
+                class="info-value"
+                [class.text-danger]="isExpired(identity()!.residenceValidUntil)"
+              >
                 {{ formatDate(identity()!.residenceValidUntil) }}
               </span>
             </div>
@@ -172,20 +249,61 @@
         </div>
 
         <!-- ── Passport ────────────────────────────────── -->
-        <div class="info-card">
+        <div
+          class="info-card passport-card"
+          [class.card-warning]="identity()!.passportExpiringSoon"
+          [class.card-danger]="isExpired(identity()!.passportExpiryDate)"
+        >
           <div class="info-card-header">
             <span class="material-icons" aria-hidden="true">book</span>
             {{ 'employee.identity.sections.passport' | translate }}
+            @if (isExpired(identity()!.passportExpiryDate)) {
+              <span class="expiry-tag tag-expired">{{
+                'employee.identity.expiredTag' | translate
+              }}</span>
+            } @else if (identity()!.passportExpiringSoon) {
+              <span class="expiry-tag tag-soon">{{
+                'employee.identity.expiringSoonTag' | translate
+              }}</span>
+            }
           </div>
           <div class="info-card-body">
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.passportNo' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.passportNo' | translate
+              }}</span>
               <span class="info-value mono">
                 {{ getValue(identity()!.passportNumber) }}
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.drivingLicense' | translate }}</span>
+              <span class="info-label">{{ 'employee.identity.fields.issueDate' | translate }}</span>
+              <span class="info-value">{{ formatDate(identity()!.passportIssueDate) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{
+                'employee.identity.fields.expiryDate' | translate
+              }}</span>
+              <span
+                class="info-value"
+                [class.text-danger]="isExpired(identity()!.passportExpiryDate)"
+                [class.text-warn]="
+                  identity()!.passportExpiringSoon && !isExpired(identity()!.passportExpiryDate)
+                "
+              >
+                {{ formatDate(identity()!.passportExpiryDate) }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{
+                'employee.identity.fields.passportIssuePlace' | translate
+              }}</span>
+              <span class="info-value">{{ getValue(identity()!.passportIssuePlace) }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">{{
+                'employee.identity.fields.drivingLicense' | translate
+              }}</span>
               <span class="info-value mono">
                 {{ getValue(identity()!.drivingLicenseNumber) }}
               </span>
@@ -203,14 +321,20 @@
             <span class="material-icons" aria-hidden="true">flight_takeoff</span>
             {{ 'employee.identity.sections.visa' | translate }}
             @if (isExpired(identity()!.visaExpiryDate)) {
-              <span class="expiry-tag tag-expired">{{ 'employee.identity.expiredTag' | translate }}</span>
+              <span class="expiry-tag tag-expired">{{
+                'employee.identity.expiredTag' | translate
+              }}</span>
             } @else if (identity()!.visaExpiringSoon) {
-              <span class="expiry-tag tag-soon">{{ 'employee.identity.expiringSoonTag' | translate }}</span>
+              <span class="expiry-tag tag-soon">{{
+                'employee.identity.expiringSoonTag' | translate
+              }}</span>
             }
           </div>
           <div class="info-card-body">
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.visaNumber' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.visaNumber' | translate
+              }}</span>
               <span class="info-value mono">
                 {{ getValue(identity()!.visaNumber) }}
               </span>
@@ -228,7 +352,9 @@
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.expiryDate' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.expiryDate' | translate
+              }}</span>
               <span
                 class="info-value"
                 [class.text-danger]="isExpired(identity()!.visaExpiryDate)"
@@ -252,20 +378,28 @@
             <span class="material-icons" aria-hidden="true">assignment</span>
             {{ 'employee.identity.sections.workPermit' | translate }}
             @if (isExpired(identity()!.workPermitExpiry)) {
-              <span class="expiry-tag tag-expired">{{ 'employee.identity.expiredTag' | translate }}</span>
+              <span class="expiry-tag tag-expired">{{
+                'employee.identity.expiredTag' | translate
+              }}</span>
             } @else if (identity()!.workPermitExpiringSoon) {
-              <span class="expiry-tag tag-soon">{{ 'employee.identity.expiringSoonTag' | translate }}</span>
+              <span class="expiry-tag tag-soon">{{
+                'employee.identity.expiringSoonTag' | translate
+              }}</span>
             }
           </div>
           <div class="info-card-body">
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.permitNumber' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.permitNumber' | translate
+              }}</span>
               <span class="info-value mono">
                 {{ getValue(identity()!.workPermitNumber) }}
               </span>
             </div>
             <div class="info-row">
-              <span class="info-label">{{ 'employee.identity.fields.expiryDate' | translate }}</span>
+              <span class="info-label">{{
+                'employee.identity.fields.expiryDate' | translate
+              }}</span>
               <span
                 class="info-value"
                 [class.text-danger]="isExpired(identity()!.workPermitExpiry)"
@@ -288,7 +422,11 @@
   @if (!loading() && editMode()) {
     <div class="modal-backdrop">
       @if (discard.asking()) {
-        <app-discard-changes [kind]="discard.kind()" (keep)="discard.keep()" (discard)="discardChanges()" />
+        <app-discard-changes
+          [kind]="discard.kind()"
+          (keep)="discard.keep()"
+          (discard)="discardChanges()"
+        />
       }
       <div
         class="modal modal-wide"
@@ -298,11 +436,18 @@
         cdkTrapFocusAutoCapture
       >
         <div class="modal-header">
-          <h2 id="identity-modal-title" class="modal-title">{{ 'employee.identity.title' | translate }}</h2>
+          <h2 id="identity-modal-title" class="modal-title">
+            {{ 'employee.identity.title' | translate }}
+          </h2>
           @if (!discard.mustFill()) {
-            <button type="button" class="modal-close" [attr.aria-label]="'common.close' | translate" (click)="requestClose()">
-            <span class="material-icons" aria-hidden="true">close</span>
-          </button>
+            <button
+              type="button"
+              class="modal-close"
+              [attr.aria-label]="'common.close' | translate"
+              (click)="requestClose()"
+            >
+              <span class="material-icons" aria-hidden="true">close</span>
+            </button>
           }
         </div>
 
@@ -312,242 +457,433 @@
           </div>
         }
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <div class="modal-body">
-      <!-- ── National Identity section ───────────────── -->
-      <div class="form-section">
-        <div class="form-section-title">
-          <span class="material-icons" aria-hidden="true">perm_identity</span>
-          {{ 'employee.identity.sections.nationalIdentity' | translate }}
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="id-national-id">{{ 'employee.identity.fields.nationalId' | translate }} <span class="req" aria-hidden="true">*</span></label>
-            <div class="pii-input-wrap">
-              <input
-                id="id-national-id"
-                [type]="inputType('nationalId')"
-                formControlName="nationalId"
-                [placeholder]="'employee.identity.placeholders.nationalId' | translate"
-                autocomplete="off"
-              />
-              <button
-                type="button"
-                class="pii-toggle"
-                [attr.aria-label]="(isRevealed('nationalId') ? 'employee.identity.pii.hideNationalId' : 'employee.identity.pii.showNationalId') | translate"
-                (click)="toggleReveal('nationalId')"
-              >
-                <span class="material-icons" aria-hidden="true">{{ isRevealed('nationalId') ? 'visibility_off' : 'visibility' }}</span>
-              </button>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="modal-body">
+            <!-- ── National Identity section ───────────────── -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <span class="material-icons" aria-hidden="true">perm_identity</span>
+                {{ 'employee.identity.sections.nationalIdentity' | translate }}
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="id-national-id"
+                    >{{ 'employee.identity.fields.nationalId' | translate }}
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <div class="pii-input-wrap">
+                    <input
+                      id="id-national-id"
+                      [type]="inputType('nationalId')"
+                      formControlName="nationalId"
+                      [placeholder]="'employee.identity.placeholders.nationalId' | translate"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      class="pii-toggle"
+                      [attr.aria-label]="
+                        (isRevealed('nationalId')
+                          ? 'employee.identity.pii.hideNationalId'
+                          : 'employee.identity.pii.showNationalId'
+                        ) | translate
+                      "
+                      (click)="toggleReveal('nationalId')"
+                    >
+                      <span class="material-icons" aria-hidden="true">{{
+                        isRevealed('nationalId') ? 'visibility_off' : 'visibility'
+                      }}</span>
+                    </button>
+                  </div>
+                  @if (isInvalid('nationalId')) {
+                    <span class="field-error" id="fe-nationalId">{{ getError('nationalId') }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-tax-id">{{ 'employee.identity.fields.taxId' | translate }}</label>
+                  <input
+                    id="id-tax-id"
+                    formControlName="taxId"
+                    [placeholder]="'employee.identity.placeholders.taxId' | translate"
+                  />
+                  @if (isInvalid('taxId')) {
+                    <span class="field-error" id="fe-taxId">{{ getError('taxId') }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-ssn">{{
+                    'employee.identity.fields.socialSecurityNumber' | translate
+                  }}</label>
+                  <div class="pii-input-wrap">
+                    <input
+                      id="id-ssn"
+                      [type]="inputType('socialSecurityNumber')"
+                      formControlName="socialSecurityNumber"
+                      [placeholder]="
+                        'employee.identity.placeholders.socialSecurityNumber' | translate
+                      "
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      class="pii-toggle"
+                      [attr.aria-label]="
+                        (isRevealed('socialSecurityNumber')
+                          ? 'employee.identity.pii.hideSsn'
+                          : 'employee.identity.pii.showSsn'
+                        ) | translate
+                      "
+                      (click)="toggleReveal('socialSecurityNumber')"
+                    >
+                      <span class="material-icons" aria-hidden="true">{{
+                        isRevealed('socialSecurityNumber') ? 'visibility_off' : 'visibility'
+                      }}</span>
+                    </button>
+                  </div>
+                  @if (isInvalid('socialSecurityNumber')) {
+                    <span class="field-error" id="fe-socialSecurityNumber">{{
+                      getError('socialSecurityNumber')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-biometric-id">{{
+                    'employee.identity.fields.biometricId' | translate
+                  }}</label>
+                  <div class="pii-input-wrap">
+                    <input
+                      id="id-biometric-id"
+                      [type]="inputType('biometricId')"
+                      formControlName="biometricId"
+                      [placeholder]="'employee.identity.placeholders.biometricId' | translate"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      class="pii-toggle"
+                      [attr.aria-label]="
+                        (isRevealed('biometricId')
+                          ? 'employee.identity.pii.hideBiometricId'
+                          : 'employee.identity.pii.showBiometricId'
+                        ) | translate
+                      "
+                      (click)="toggleReveal('biometricId')"
+                    >
+                      <span class="material-icons" aria-hidden="true">{{
+                        isRevealed('biometricId') ? 'visibility_off' : 'visibility'
+                      }}</span>
+                    </button>
+                  </div>
+                  @if (isInvalid('biometricId')) {
+                    <span class="field-error" id="fe-biometricId">{{
+                      getError('biometricId')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-national-id-type">{{
+                    'employee.identity.fields.nationalIdType' | translate
+                  }}</label>
+                  <input
+                    id="id-national-id-type"
+                    formControlName="nationalIdType"
+                    maxlength="40"
+                    [placeholder]="'employee.identity.placeholders.nationalIdType' | translate"
+                  />
+                  @if (isInvalid('nationalIdType')) {
+                    <span class="field-error" id="fe-nationalIdType">{{
+                      getError('nationalIdType')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-national-id-issue-date">{{
+                    'employee.identity.fields.nationalIdIssueDate' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-national-id-issue-date"
+                    formControlName="nationalIdIssueDate"
+                  />
+                  @if (isInvalid('nationalIdIssueDate')) {
+                    <span class="field-error" id="fe-nationalIdIssueDate">{{
+                      getError('nationalIdIssueDate')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-national-id-expiry-date">{{
+                    'employee.identity.fields.nationalIdExpiryDate' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-national-id-expiry-date"
+                    formControlName="nationalIdExpiryDate"
+                  />
+                  @if (isInvalid('nationalIdExpiryDate')) {
+                    <span class="field-error" id="fe-nationalIdExpiryDate">{{
+                      getError('nationalIdExpiryDate')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-national-id-issue-place">{{
+                    'employee.identity.fields.nationalIdIssuePlace' | translate
+                  }}</label>
+                  <input
+                    id="id-national-id-issue-place"
+                    formControlName="nationalIdIssuePlace"
+                    maxlength="80"
+                    [placeholder]="
+                      'employee.identity.placeholders.nationalIdIssuePlace' | translate
+                    "
+                  />
+                  @if (isInvalid('nationalIdIssuePlace')) {
+                    <span class="field-error" id="fe-nationalIdIssuePlace">{{
+                      getError('nationalIdIssuePlace')
+                    }}</span>
+                  }
+                </div>
+              </div>
             </div>
-            @if (isInvalid('nationalId')) {
-              <span class="field-error" id="fe-nationalId">{{ getError('nationalId') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-tax-id">{{ 'employee.identity.fields.taxId' | translate }}</label>
-            <input id="id-tax-id" formControlName="taxId" [placeholder]="'employee.identity.placeholders.taxId' | translate" />
-            @if (isInvalid('taxId')) {
-              <span class="field-error" id="fe-taxId">{{ getError('taxId') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-ssn">{{ 'employee.identity.fields.socialSecurityNumber' | translate }}</label>
-            <div class="pii-input-wrap">
-              <input
-                id="id-ssn"
-                [type]="inputType('socialSecurityNumber')"
-                formControlName="socialSecurityNumber"
-                [placeholder]="'employee.identity.placeholders.socialSecurityNumber' | translate"
-                autocomplete="off"
-              />
-              <button
-                type="button"
-                class="pii-toggle"
-                [attr.aria-label]="(isRevealed('socialSecurityNumber') ? 'employee.identity.pii.hideSsn' : 'employee.identity.pii.showSsn') | translate"
-                (click)="toggleReveal('socialSecurityNumber')"
-              >
-                <span class="material-icons" aria-hidden="true">{{ isRevealed('socialSecurityNumber') ? 'visibility_off' : 'visibility' }}</span>
-              </button>
+
+            <!-- ── Residence section ────────────────────────── -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <span class="material-icons" aria-hidden="true">home</span>
+                {{ 'employee.identity.sections.residence' | translate }}
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="id-residence-date">{{
+                    'employee.identity.fields.residenceDate' | translate
+                  }}</label>
+                  <app-date-input inputId="id-residence-date" formControlName="residenceDate" />
+                </div>
+                <div class="field">
+                  <label for="id-residence-place">{{
+                    'employee.identity.fields.residencePlace' | translate
+                  }}</label>
+                  <input
+                    id="id-residence-place"
+                    formControlName="residencePlace"
+                    maxlength="80"
+                    [placeholder]="'employee.identity.placeholders.residencePlace' | translate"
+                  />
+                  @if (isInvalid('residencePlace')) {
+                    <span class="field-error" id="fe-residencePlace">{{
+                      getError('residencePlace')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-residence-valid-until">{{
+                    'employee.identity.fields.residenceValidUntil' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-residence-valid-until"
+                    formControlName="residenceValidUntil"
+                  />
+                  @if (isInvalid('residenceValidUntil')) {
+                    <span class="field-error" id="fe-residenceValidUntil">{{
+                      getError('residenceValidUntil')
+                    }}</span>
+                  }
+                </div>
+              </div>
             </div>
-            @if (isInvalid('socialSecurityNumber')) {
-              <span class="field-error" id="fe-socialSecurityNumber">{{ getError('socialSecurityNumber') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-biometric-id">{{ 'employee.identity.fields.biometricId' | translate }}</label>
-            <div class="pii-input-wrap">
-              <input
-                id="id-biometric-id"
-                [type]="inputType('biometricId')"
-                formControlName="biometricId"
-                [placeholder]="'employee.identity.placeholders.biometricId' | translate"
-                autocomplete="off"
-              />
-              <button
-                type="button"
-                class="pii-toggle"
-                [attr.aria-label]="(isRevealed('biometricId') ? 'employee.identity.pii.hideBiometricId' : 'employee.identity.pii.showBiometricId') | translate"
-                (click)="toggleReveal('biometricId')"
-              >
-                <span class="material-icons" aria-hidden="true">{{ isRevealed('biometricId') ? 'visibility_off' : 'visibility' }}</span>
-              </button>
+
+            <!-- ── Passport & License section ──────────────── -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <span class="material-icons" aria-hidden="true">book</span>
+                {{ 'employee.identity.sections.passportLicense' | translate }}
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="id-passport-number"
+                    >{{ 'employee.identity.fields.passportNumber' | translate }}
+                    <span class="req" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    id="id-passport-number"
+                    formControlName="passportNumber"
+                    [placeholder]="'employee.identity.placeholders.passportNumber' | translate"
+                  />
+                  @if (isInvalid('passportNumber')) {
+                    <span class="field-error" id="fe-passportNumber">{{
+                      getError('passportNumber')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-passport-issue-date">{{
+                    'employee.identity.fields.passportIssueDate' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-passport-issue-date"
+                    formControlName="passportIssueDate"
+                  />
+                  @if (isInvalid('passportIssueDate')) {
+                    <span class="field-error" id="fe-passportIssueDate">{{
+                      getError('passportIssueDate')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-passport-expiry-date">{{
+                    'employee.identity.fields.passportExpiryDate' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-passport-expiry-date"
+                    formControlName="passportExpiryDate"
+                  />
+                  @if (isInvalid('passportExpiryDate')) {
+                    <span class="field-error" id="fe-passportExpiryDate">{{
+                      getError('passportExpiryDate')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-passport-issue-place">{{
+                    'employee.identity.fields.passportIssuePlace' | translate
+                  }}</label>
+                  <input
+                    id="id-passport-issue-place"
+                    formControlName="passportIssuePlace"
+                    maxlength="80"
+                    [placeholder]="'employee.identity.placeholders.passportIssuePlace' | translate"
+                  />
+                  @if (isInvalid('passportIssuePlace')) {
+                    <span class="field-error" id="fe-passportIssuePlace">{{
+                      getError('passportIssuePlace')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-driving-license">{{
+                    'employee.identity.fields.drivingLicenseNumber' | translate
+                  }}</label>
+                  <input
+                    id="id-driving-license"
+                    formControlName="drivingLicenseNumber"
+                    [placeholder]="
+                      'employee.identity.placeholders.drivingLicenseNumber' | translate
+                    "
+                  />
+                  @if (isInvalid('drivingLicenseNumber')) {
+                    <span class="field-error" id="fe-drivingLicenseNumber">{{
+                      getError('drivingLicenseNumber')
+                    }}</span>
+                  }
+                </div>
+              </div>
             </div>
-            @if (isInvalid('biometricId')) {
-              <span class="field-error" id="fe-biometricId">{{ getError('biometricId') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-national-id-type">{{ 'employee.identity.fields.nationalIdType' | translate }}</label>
-            <input id="id-national-id-type" formControlName="nationalIdType" maxlength="40" [placeholder]="'employee.identity.placeholders.nationalIdType' | translate" />
-            @if (isInvalid('nationalIdType')) {
-              <span class="field-error" id="fe-nationalIdType">{{ getError('nationalIdType') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-national-id-issue-date">{{ 'employee.identity.fields.nationalIdIssueDate' | translate }}</label>
-            <app-date-input inputId="id-national-id-issue-date" formControlName="nationalIdIssueDate" />
-            @if (isInvalid('nationalIdIssueDate')) {
-              <span class="field-error" id="fe-nationalIdIssueDate">{{ getError('nationalIdIssueDate') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-national-id-issue-place">{{ 'employee.identity.fields.nationalIdIssuePlace' | translate }}</label>
-            <input id="id-national-id-issue-place" formControlName="nationalIdIssuePlace" maxlength="80" [placeholder]="'employee.identity.placeholders.nationalIdIssuePlace' | translate" />
-            @if (isInvalid('nationalIdIssuePlace')) {
-              <span class="field-error" id="fe-nationalIdIssuePlace">{{ getError('nationalIdIssuePlace') }}</span>
-            }
-          </div>
-        </div>
-      </div>
 
-      <!-- ── Residence section ────────────────────────── -->
-      <div class="form-section">
-        <div class="form-section-title">
-          <span class="material-icons" aria-hidden="true">home</span>
-          {{ 'employee.identity.sections.residence' | translate }}
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="id-residence-date">{{ 'employee.identity.fields.residenceDate' | translate }}</label>
-            <app-date-input inputId="id-residence-date" formControlName="residenceDate" />
-          </div>
-          <div class="field">
-            <label for="id-residence-place">{{ 'employee.identity.fields.residencePlace' | translate }}</label>
-            <input id="id-residence-place" formControlName="residencePlace" maxlength="80" [placeholder]="'employee.identity.placeholders.residencePlace' | translate" />
-            @if (isInvalid('residencePlace')) {
-              <span class="field-error" id="fe-residencePlace">{{ getError('residencePlace') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-residence-valid-until">{{ 'employee.identity.fields.residenceValidUntil' | translate }}</label>
-            <app-date-input inputId="id-residence-valid-until" formControlName="residenceValidUntil" />
-            @if (isInvalid('residenceValidUntil')) {
-              <span class="field-error" id="fe-residenceValidUntil">{{ getError('residenceValidUntil') }}</span>
-            }
-          </div>
-        </div>
-      </div>
+            <!-- ── Visa section ─────────────────────────────── -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <span class="material-icons" aria-hidden="true">flight_takeoff</span>
+                {{ 'employee.identity.sections.visa' | translate }}
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="id-visa-number">{{
+                    'employee.identity.fields.visaNumber' | translate
+                  }}</label>
+                  <input
+                    id="id-visa-number"
+                    formControlName="visaNumber"
+                    [placeholder]="'employee.identity.placeholders.visaNumber' | translate"
+                  />
+                  @if (isInvalid('visaNumber')) {
+                    <span class="field-error" id="fe-visaNumber">{{ getError('visaNumber') }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-visa-type">{{
+                    'employee.identity.fields.visaType' | translate
+                  }}</label>
+                  <input
+                    id="id-visa-type"
+                    formControlName="visaType"
+                    [placeholder]="'employee.identity.placeholders.visaType' | translate"
+                  />
+                  @if (isInvalid('visaType')) {
+                    <span class="field-error" id="fe-visaType">{{ getError('visaType') }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-visa-issue-date">{{
+                    'employee.identity.fields.issueDate' | translate
+                  }}</label>
+                  <app-date-input inputId="id-visa-issue-date" formControlName="visaIssueDate" />
+                </div>
+                <div class="field">
+                  <label for="id-visa-expiry-date">{{
+                    'employee.identity.fields.expiryDate' | translate
+                  }}</label>
+                  <app-date-input inputId="id-visa-expiry-date" formControlName="visaExpiryDate" />
+                  @if (isInvalid('visaExpiryDate')) {
+                    <span class="field-error" id="fe-visaExpiryDate">{{
+                      getError('visaExpiryDate')
+                    }}</span>
+                  }
+                </div>
+              </div>
+            </div>
 
+            <!-- ── Work Permit section ──────────────────────── -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <span class="material-icons" aria-hidden="true">assignment</span>
+                {{ 'employee.identity.sections.workPermit' | translate }}
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="id-work-permit-number">{{
+                    'employee.identity.fields.workPermitNumber' | translate
+                  }}</label>
+                  <input
+                    id="id-work-permit-number"
+                    formControlName="workPermitNumber"
+                    [placeholder]="'employee.identity.placeholders.workPermitNumber' | translate"
+                  />
+                  @if (isInvalid('workPermitNumber')) {
+                    <span class="field-error" id="fe-workPermitNumber">{{
+                      getError('workPermitNumber')
+                    }}</span>
+                  }
+                </div>
+                <div class="field">
+                  <label for="id-work-permit-expiry">{{
+                    'employee.identity.fields.workPermitExpiry' | translate
+                  }}</label>
+                  <app-date-input
+                    inputId="id-work-permit-expiry"
+                    formControlName="workPermitExpiry"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
 
-      <!-- ── Passport & License section ──────────────── -->
-      <div class="form-section">
-        <div class="form-section-title">
-          <span class="material-icons" aria-hidden="true">book</span>
-          {{ 'employee.identity.sections.passportLicense' | translate }}
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="id-passport-number">{{ 'employee.identity.fields.passportNumber' | translate }} <span class="req" aria-hidden="true">*</span></label>
-            <input id="id-passport-number" formControlName="passportNumber" [placeholder]="'employee.identity.placeholders.passportNumber' | translate" />
-            @if (isInvalid('passportNumber')) {
-              <span class="field-error" id="fe-passportNumber">{{ getError('passportNumber') }}</span>
+          <!-- ── Form actions ─────────────────────────────── -->
+          <div class="modal-footer">
+            @if (!discard.mustFill()) {
+              <button type="button" class="btn-cancel" (click)="requestClose()">
+                {{ 'common.cancel' | translate }}
+              </button>
             }
+            <button type="submit" class="btn-save" [disabled]="saving()">
+              @if (saving()) {
+                <div class="btn-spinner"></div>
+                <span>{{ 'employee.identity.saving' | translate }}</span>
+              } @else {
+                <span class="material-icons" aria-hidden="true">save</span>
+                <span>{{ 'employee.identity.saveIdentityInfo' | translate }}</span>
+              }
+            </button>
           </div>
-          <div class="field">
-            <label for="id-driving-license">{{ 'employee.identity.fields.drivingLicenseNumber' | translate }}</label>
-            <input id="id-driving-license" formControlName="drivingLicenseNumber" [placeholder]="'employee.identity.placeholders.drivingLicenseNumber' | translate" />
-            @if (isInvalid('drivingLicenseNumber')) {
-              <span class="field-error" id="fe-drivingLicenseNumber">{{ getError('drivingLicenseNumber') }}</span>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- ── Visa section ─────────────────────────────── -->
-      <div class="form-section">
-        <div class="form-section-title">
-          <span class="material-icons" aria-hidden="true">flight_takeoff</span>
-          {{ 'employee.identity.sections.visa' | translate }}
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="id-visa-number">{{ 'employee.identity.fields.visaNumber' | translate }}</label>
-            <input id="id-visa-number" formControlName="visaNumber" [placeholder]="'employee.identity.placeholders.visaNumber' | translate" />
-            @if (isInvalid('visaNumber')) {
-              <span class="field-error" id="fe-visaNumber">{{ getError('visaNumber') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-visa-type">{{ 'employee.identity.fields.visaType' | translate }}</label>
-            <input id="id-visa-type" formControlName="visaType" [placeholder]="'employee.identity.placeholders.visaType' | translate" />
-            @if (isInvalid('visaType')) {
-              <span class="field-error" id="fe-visaType">{{ getError('visaType') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-visa-issue-date">{{ 'employee.identity.fields.issueDate' | translate }}</label>
-            <app-date-input inputId="id-visa-issue-date" formControlName="visaIssueDate" />
-          </div>
-          <div class="field">
-            <label for="id-visa-expiry-date">{{ 'employee.identity.fields.expiryDate' | translate }}</label>
-            <app-date-input inputId="id-visa-expiry-date" formControlName="visaExpiryDate" />
-            @if (isInvalid('visaExpiryDate')) {
-              <span class="field-error" id="fe-visaExpiryDate">{{ getError('visaExpiryDate') }}</span>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- ── Work Permit section ──────────────────────── -->
-      <div class="form-section">
-        <div class="form-section-title">
-          <span class="material-icons" aria-hidden="true">assignment</span>
-          {{ 'employee.identity.sections.workPermit' | translate }}
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="id-work-permit-number">{{ 'employee.identity.fields.workPermitNumber' | translate }}</label>
-            <input id="id-work-permit-number" formControlName="workPermitNumber" [placeholder]="'employee.identity.placeholders.workPermitNumber' | translate" />
-            @if (isInvalid('workPermitNumber')) {
-              <span class="field-error" id="fe-workPermitNumber">{{ getError('workPermitNumber') }}</span>
-            }
-          </div>
-          <div class="field">
-            <label for="id-work-permit-expiry">{{ 'employee.identity.fields.workPermitExpiry' | translate }}</label>
-            <app-date-input inputId="id-work-permit-expiry" formControlName="workPermitExpiry" />
-          </div>
-        </div>
-      </div>
-
-      </div>
-
-      <!-- ── Form actions ─────────────────────────────── -->
-      <div class="modal-footer">
-        @if (!discard.mustFill()) {
-          <button type="button" class="btn-cancel" (click)="requestClose()">{{ 'common.cancel' | translate }}</button>
-        }
-        <button type="submit" class="btn-save" [disabled]="saving()">
-          @if (saving()) {
-            <div class="btn-spinner"></div>
-            <span>{{ 'employee.identity.saving' | translate }}</span>
-          } @else {
-            <span class="material-icons" aria-hidden="true">save</span>
-            <span>{{ 'employee.identity.saveIdentityInfo' | translate }}</span>
-          }
-        </button>
-      </div>
-    </form>
+        </form>
       </div>
     </div>
   }

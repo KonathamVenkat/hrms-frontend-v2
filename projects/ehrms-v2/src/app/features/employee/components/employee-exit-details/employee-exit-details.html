@@ -1,0 +1,160 @@
+<section class="exit-details" aria-labelledby="exit-title">
+  <div class="section-header">
+    <div class="header-left">
+      <span class="material-icons" aria-hidden="true">logout</span>
+      <h2 class="section-title" id="exit-title">{{ 'employee.exit.title' | translate }}</h2>
+    </div>
+    @if (canEdit() && data()) {
+      <button type="button" class="btn-add btn-edit-exit" (click)="openEdit()">
+        <span class="material-icons" aria-hidden="true">edit</span>
+        {{ 'employee.exit.edit' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (successMsg()) {
+    <div class="alert alert-success" role="status">
+      <span class="material-icons" aria-hidden="true">check_circle</span>{{ successMsg() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-wrap" role="status">
+      <div class="spinner"></div>
+      <span>{{ 'employee.info.loading' | translate }}</span>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="alert alert-error" role="alert">
+      <span class="material-icons" aria-hidden="true">error_outline</span>
+      {{ 'employee.exit.loadFailed' | translate }}
+      <button type="button" class="btn-cancel btn-retry" (click)="load()">
+        {{ 'employee.info.retry' | translate }}
+      </button>
+    </div>
+  } @else if (view(); as v) {
+    <dl class="exit-grid">
+      <div>
+        <dt>{{ 'employee.exit.lastWorkingDate' | translate }}</dt>
+        <dd>{{ v.lastWorkingDate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'employee.exit.exitDate' | translate }}</dt>
+        <dd>{{ v.exitDate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'employee.exit.clearanceStatus' | translate }}</dt>
+        <dd>{{ v.clearanceKey ? (v.clearanceKey | translate) : '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'employee.exit.eligibleForRehire' | translate }}</dt>
+        <dd>{{ v.rehireKey ? (v.rehireKey | translate) : '—' }}</dd>
+      </div>
+      <div class="wide">
+        <dt>{{ 'employee.exit.exitReason' | translate }}</dt>
+        <dd class="reason">{{ v.exitReason }}</dd>
+      </div>
+    </dl>
+  } @else {
+    <div class="empty-state">
+      <span class="material-icons" aria-hidden="true">logout</span>
+      <p>{{ 'employee.exit.emptyTitle' | translate }}</p>
+    </div>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop">
+    @if (discard.asking()) {
+      <app-discard-changes
+        [kind]="discard.kind()"
+        (keep)="discard.keep()"
+        (discard)="closeModal()"
+      />
+    }
+    <div
+      class="modal modal-wide"
+      appAccessibleDialog="exit-modal-title"
+      (dialogClosed)="requestClose()"
+      cdkTrapFocus
+      cdkTrapFocusAutoCapture
+    >
+      <div class="modal-header">
+        <h2 id="exit-modal-title" class="modal-title">{{ 'employee.exit.edit' | translate }}</h2>
+        <button
+          type="button"
+          class="modal-close"
+          [attr.aria-label]="'common.close' | translate"
+          (click)="requestClose()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      @if (error()) {
+        <div class="modal-alert" role="alert">
+          <span class="material-icons" aria-hidden="true">error_outline</span>{{ error() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+        <div class="modal-body exit-form">
+          <div class="field">
+            <label for="exit-last-day">{{ 'employee.exit.lastWorkingDate' | translate }}</label>
+            <app-date-input inputId="exit-last-day" formControlName="lastWorkingDate" />
+            @if (form.hasError('exitDatesOrder')) {
+              <span class="field-error" role="alert">{{
+                'employee.exit.errors.datesOrder' | translate
+              }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="exit-date">{{ 'employee.exit.exitDate' | translate }}</label>
+            <app-date-input inputId="exit-date" formControlName="exitDate" />
+          </div>
+          <div class="field">
+            <label for="exit-clearance">{{ 'employee.exit.clearanceStatus' | translate }}</label>
+            <select id="exit-clearance" formControlName="clearanceStatus">
+              <option value="">{{ 'employee.exit.clearanceAuto' | translate }}</option>
+              <option value="PENDING">{{ 'employee.exit.clearance.PENDING' | translate }}</option>
+              <option value="CLEARED">{{ 'employee.exit.clearance.CLEARED' | translate }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="exit-rehire">{{ 'employee.exit.eligibleForRehire' | translate }}</label>
+            <select id="exit-rehire" formControlName="eligibleForRehire">
+              <option value="">{{ 'employee.exit.rehireUndecided' | translate }}</option>
+              <option value="yes">{{ 'employee.exit.rehireYes' | translate }}</option>
+              <option value="no">{{ 'employee.exit.rehireNo' | translate }}</option>
+            </select>
+          </div>
+          <div class="field wide">
+            <label for="exit-reason">{{ 'employee.exit.exitReason' | translate }}</label>
+            <textarea
+              id="exit-reason"
+              rows="3"
+              maxlength="500"
+              formControlName="exitReason"
+              aria-describedby="exit-reason-hint"
+            ></textarea>
+            <small id="exit-reason-hint">{{ 'employee.exit.reasonHint' | translate }}</small>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="requestClose()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="submit" class="btn-save" [disabled]="saving()">
+            @if (saving()) {
+              <div class="btn-spinner"></div>
+              <span>{{ 'employee.info.saving' | translate }}</span>
+            } @else {
+              <span class="material-icons" aria-hidden="true">save</span>
+              <span>{{ 'employee.exit.save' | translate }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

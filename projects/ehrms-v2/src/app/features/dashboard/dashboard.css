@@ -165,8 +165,52 @@
   margin-block-end: var(--space-1);
   font-size: 26px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
+  color: #fff;
+  box-shadow:
+    0 3px 8px rgb(15 23 42 / 25%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+
+/* Dock tiles: same colours as the accent bar, cycled the same way. */
+.card-grid > li,
+.employee-grid > mat-card {
+  --tile-a: #60a5fa;
+  --tile-b: #2563eb;
+}
+.card-grid > li:nth-child(4n + 2),
+.employee-grid > mat-card:nth-child(3n + 2) {
+  --tile-a: #a78bfa;
+  --tile-b: #7c3aed;
+}
+.card-grid > li:nth-child(4n + 3),
+.employee-grid > mat-card:nth-child(3n) {
+  --tile-a: #fb923c;
+  --tile-b: #c2410c;
+}
+.card-grid > li:nth-child(4n) {
+  --tile-a: #34d399;
+  --tile-b: #059669;
+}
+
+.title-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, var(--tile-a), var(--tile-b));
+  color: #fff;
+  font-size: 18px;
+  box-shadow:
+    0 2px 6px rgb(15 23 42 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+.employee-grid mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .stat-label {
@@ -245,4 +289,9 @@
 .list-secondary {
   color: var(--mat-sys-on-surface-variant);
   text-align: end;
+}
+
+/* Reserves room for the deferred "Expiring soon" card so the page does not jump when it loads. */
+.expiring-placeholder {
+  min-block-size: 160px;
 }

@@ -1,6 +1,7 @@
 import {
   DependantRecord,
   EducationRecord,
+  EmergencyContactRecord,
   ExperienceRecord,
   InfoRecord,
   LanguageRecord,
@@ -63,6 +64,8 @@ export interface SectionConfig<R extends InfoRecord> {
   dateRange?: { from: string; to: string };
   /** Its first record must be saved before its form can be closed (the guided flow). */
   required?: boolean;
+  /** Most active records allowed (the server refuses more); Add and Activate are disabled at the limit. */
+  maxActive?: number;
   card(record: R, ctx: CardContext): CardView;
 }
 
@@ -145,6 +148,26 @@ export const DEPENDANTS: SectionConfig<DependantRecord> = {
       ctx.name(r.relationName, r.relationNameAr) || undefined,
       r.isAlive === false ? ctx.t('employee.info.deceased') : undefined,
     ),
+  }),
+};
+
+export const EMERGENCY_CONTACTS: SectionConfig<EmergencyContactRecord> = {
+  key: 'emergencyContacts',
+  endpoint: 'emergency-contacts',
+  icon: 'contact_emergency',
+  maxActive: 2,
+  fields: [
+    select('relationId', 'relations', true),
+    text('fullName', 200, { required: true, wide: true }),
+    { ...arabic('fullNameAr'), wide: true },
+    { name: 'phone', labelKey: label('phone'), type: 'phone', max: 30, required: true },
+    { name: 'altPhone', labelKey: label('altPhone'), type: 'phone', max: 30 },
+  ],
+  card: (r, ctx) => ({
+    title: r.fullName,
+    titleAr: r.fullNameAr,
+    meta: present(r.phone, r.altPhone),
+    chips: present(ctx.name(r.relationName, r.relationNameAr) || undefined),
   }),
 };
 

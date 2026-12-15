@@ -1,0 +1,63 @@
+<section class="policy-page" aria-labelledby="policy-title">
+  <h1 id="policy-title" class="page-title">{{ 'admin.employmentPolicy.title' | translate }}</h1>
+  <p class="policy-intro">{{ 'admin.employmentPolicy.intro' | translate }}</p>
+
+  @if (loading()) {
+    <div class="loading-wrap" role="status">
+      <div class="spinner"></div>
+      <span>{{ 'employee.info.loading' | translate }}</span>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="alert alert-error" role="alert">
+      <span class="material-icons" aria-hidden="true">error_outline</span>
+      {{ 'admin.employmentPolicy.loadFailed' | translate }}
+      <button type="button" class="btn-cancel btn-retry" (click)="load()">
+        {{ 'employee.info.retry' | translate }}
+      </button>
+    </div>
+  } @else {
+    @if (successMsg()) {
+      <div class="alert alert-success" role="status">
+        <span class="material-icons" aria-hidden="true">check_circle</span>{{ successMsg() }}
+      </div>
+    }
+    @if (error()) {
+      <div class="alert alert-error" role="alert">
+        <span class="material-icons" aria-hidden="true">error_outline</span>{{ error() }}
+      </div>
+    }
+    <form class="policy-card" [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+      <div class="field">
+        <label for="retirement-age">{{ 'admin.employmentPolicy.retirementAge' | translate }}</label>
+        <input
+          id="retirement-age"
+          type="number"
+          inputmode="numeric"
+          min="50"
+          max="75"
+          step="1"
+          formControlName="retirementAge"
+          aria-describedby="retirement-age-hint"
+          [attr.aria-invalid]="
+            form.controls.retirementAge.invalid && form.controls.retirementAge.touched
+          "
+        />
+        <small id="retirement-age-hint">{{ 'admin.employmentPolicy.hint' | translate }}</small>
+        @if (form.controls.retirementAge.invalid && form.controls.retirementAge.touched) {
+          <span class="field-error" role="alert">{{
+            'admin.employmentPolicy.range' | translate
+          }}</span>
+        }
+      </div>
+      <button type="submit" class="btn-save" [disabled]="saving() || form.pristine">
+        @if (saving()) {
+          <div class="btn-spinner"></div>
+          <span>{{ 'employee.info.saving' | translate }}</span>
+        } @else {
+          <span class="material-icons" aria-hidden="true">save</span>
+          <span>{{ 'admin.employmentPolicy.save' | translate }}</span>
+        }
+      </button>
+    </form>
+  }
+</section>

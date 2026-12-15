@@ -5,10 +5,16 @@ export interface IdentityInfo {
   nationalIdType?: string;
   nationalIdIssueDate?: string; // YYYY-MM-DD
   nationalIdIssuePlace?: string;
+  nationalIdExpiryDate?: string;
+  nationalIdExpiringSoon?: boolean; // computed by backend: within 60 days, not yet expired
   residenceDate?: string;
   residencePlace?: string;
   residenceValidUntil?: string;
   passportNumber?: string;
+  passportIssueDate?: string;
+  passportExpiryDate?: string;
+  passportIssuePlace?: string;
+  passportExpiringSoon?: boolean; // computed by backend: within 60 days, not yet expired
   taxId?: string;
   socialSecurityNumber?: string;
   drivingLicenseNumber?: string;
@@ -34,10 +40,14 @@ export interface IdentityInfoRequest {
   nationalIdType?: string;
   nationalIdIssueDate?: string;
   nationalIdIssuePlace?: string;
+  nationalIdExpiryDate?: string;
   residenceDate?: string;
   residencePlace?: string;
   residenceValidUntil?: string;
   passportNumber?: string;
+  passportIssueDate?: string;
+  passportExpiryDate?: string;
+  passportIssuePlace?: string;
   taxId?: string;
   socialSecurityNumber?: string;
   drivingLicenseNumber?: string;

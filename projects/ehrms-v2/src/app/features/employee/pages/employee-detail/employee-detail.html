@@ -187,6 +187,12 @@
                 <span class="info-label">{{ 'employee.form.dateOfBirth' | translate }}</span>
                 <span class="info-value">{{ formatDate(employee()!.dateOfBirth) }}</span>
               </div>
+              @if (employee()!.retirementDate) {
+                <div class="info-row">
+                  <span class="info-label">{{ 'employee.detail.retirementDate' | translate }}</span>
+                  <span class="info-value">{{ formatDate(employee()!.retirementDate) }}</span>
+                </div>
+              }
               <div class="info-row">
                 <span class="info-label">{{ 'employee.form.placeOfBirth' | translate }}</span>
                 <span class="info-value">{{ getValue(employee()!.placeOfBirth) }}</span>
@@ -368,6 +374,12 @@
           [employeeName]="employee()!.fullNameEn"
           (jobSaved)="refreshEmployee()"
         />
+        @if (isHrStaff() && !selfMode()) {
+          <app-employee-exit-details
+            [employeeId]="employee()!.employeeId"
+            [canEdit]="isHrAdmin()"
+          />
+        }
       }
       @if (activeDetailTab() === 'addresses') {
         <app-employee-addresses
@@ -411,6 +423,7 @@
           aria-labelledby="detail-tab-family"
           [employeeId]="employee()!.employeeId"
           [readOnly]="!canEditRecords()"
+          [canEditBeneficiaries]="isHrAdmin()"
         />
       }
       @if (activeDetailTab() === 'qualifications') {

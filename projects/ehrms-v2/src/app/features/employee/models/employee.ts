@@ -115,6 +115,8 @@ export interface EmployeeDetailData {
   fullNameEn: string;
   fullNameAr: string;
   dateOfBirth: string;
+  /** Date of birth plus the company's retirement age (go-live list M6); absent without a date of birth. */
+  retirementDate?: string;
   placeOfBirth?: string;
   /** HR notes; the backend leaves them out when the employee reads their own record. */
   notes?: string;

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { formatDate } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ExpiringDocuments } from './components/expiring-documents/expiring-documents';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -31,7 +32,14 @@ const UPCOMING_HOLIDAY_LIMIT = 4;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
+  imports: [
+    ExpiringDocuments,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    TranslatePipe,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

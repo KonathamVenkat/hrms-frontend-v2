@@ -52,14 +52,39 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
 function identityDates(group: AbstractControl): ValidationErrors | null {
   const value = (name: string): string => String(group.get(name)?.value ?? '');
   const errors: ValidationErrors = {};
-  if (value('visaIssueDate') && value('visaExpiryDate') && value('visaExpiryDate') < value('visaIssueDate')) {
+  if (
+    value('visaIssueDate') &&
+    value('visaExpiryDate') &&
+    value('visaExpiryDate') < value('visaIssueDate')
+  ) {
     errors['visaDates'] = true;
   }
-  if (value('residenceDate') && value('residenceValidUntil') && value('residenceValidUntil') < value('residenceDate')) {
+  if (
+    value('residenceDate') &&
+    value('residenceValidUntil') &&
+    value('residenceValidUntil') < value('residenceDate')
+  ) {
     errors['residenceDates'] = true;
   }
   if (value('nationalIdIssueDate') && value('nationalIdIssueDate') > localToday()) {
     errors['futureIssue'] = true;
+  }
+  if (
+    value('nationalIdIssueDate') &&
+    value('nationalIdExpiryDate') &&
+    value('nationalIdExpiryDate') < value('nationalIdIssueDate')
+  ) {
+    errors['nationalIdDates'] = true;
+  }
+  if (
+    value('passportIssueDate') &&
+    value('passportExpiryDate') &&
+    value('passportExpiryDate') < value('passportIssueDate')
+  ) {
+    errors['passportDates'] = true;
+  }
+  if (value('passportIssueDate') && value('passportIssueDate') > localToday()) {
+    errors['passportFutureIssue'] = true;
   }
   return Object.keys(errors).length ? errors : null;
 }
@@ -119,34 +144,41 @@ export class EmployeeIdentityComponent implements OnInit {
   private readonly maskedFields = ['nationalId', 'socialSecurityNumber', 'biometricId'] as const;
   private revealed = signal<ReadonlySet<string>>(new Set());
 
-  readonly form = this.fb.nonNullable.group({
-    // National Identity
-    nationalId: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
-    nationalIdType: ['', Validators.maxLength(40)],
-    nationalIdIssueDate: [''],
-    nationalIdIssuePlace: ['', Validators.maxLength(80)],
-    // Residence
-    residenceDate: [''],
-    residencePlace: ['', Validators.maxLength(80)],
-    residenceValidUntil: [''],
-    // Passport
-    passportNumber: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
-    // Tax & Social Security
-    taxId: ['', Validators.maxLength(200)],
-    socialSecurityNumber: ['', Validators.maxLength(200)],
-    // Driving License
-    drivingLicenseNumber: ['', Validators.maxLength(100)],
-    // Visa
-    visaNumber: ['', Validators.maxLength(100)],
-    visaType: ['', Validators.maxLength(50)],
-    visaIssueDate: [''],
-    visaExpiryDate: [''],
-    // Work Permit
-    workPermitNumber: ['', Validators.maxLength(100)],
-    workPermitExpiry: [''],
-    // Biometric
-    biometricId: ['', Validators.maxLength(100)],
-  }, { validators: [identityDates] });
+  readonly form = this.fb.nonNullable.group(
+    {
+      // National Identity
+      nationalId: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
+      nationalIdType: ['', Validators.maxLength(40)],
+      nationalIdIssueDate: [''],
+      nationalIdExpiryDate: [''],
+      nationalIdIssuePlace: ['', Validators.maxLength(80)],
+      // Residence
+      residenceDate: [''],
+      residencePlace: ['', Validators.maxLength(80)],
+      residenceValidUntil: [''],
+      // Passport
+      passportNumber: ['', [Validators.required, notBlank, Validators.maxLength(200)]],
+      passportIssueDate: [''],
+      passportExpiryDate: [''],
+      passportIssuePlace: ['', Validators.maxLength(80)],
+      // Tax & Social Security
+      taxId: ['', Validators.maxLength(200)],
+      socialSecurityNumber: ['', Validators.maxLength(200)],
+      // Driving License
+      drivingLicenseNumber: ['', Validators.maxLength(100)],
+      // Visa
+      visaNumber: ['', Validators.maxLength(100)],
+      visaType: ['', Validators.maxLength(50)],
+      visaIssueDate: [''],
+      visaExpiryDate: [''],
+      // Work Permit
+      workPermitNumber: ['', Validators.maxLength(100)],
+      workPermitExpiry: [''],
+      // Biometric
+      biometricId: ['', Validators.maxLength(100)],
+    },
+    { validators: [identityDates] },
+  );
 
   ngOnInit(): void {
     this.loadIdentity();
@@ -186,11 +218,15 @@ export class EmployeeIdentityComponent implements OnInit {
       nationalId: info?.nationalId ?? '',
       nationalIdType: info?.nationalIdType ?? '',
       nationalIdIssueDate: info?.nationalIdIssueDate ?? '',
+      nationalIdExpiryDate: info?.nationalIdExpiryDate ?? '',
       nationalIdIssuePlace: info?.nationalIdIssuePlace ?? '',
       residenceDate: info?.residenceDate ?? '',
       residencePlace: info?.residencePlace ?? '',
       residenceValidUntil: info?.residenceValidUntil ?? '',
       passportNumber: info?.passportNumber ?? '',
+      passportIssueDate: info?.passportIssueDate ?? '',
+      passportExpiryDate: info?.passportExpiryDate ?? '',
+      passportIssuePlace: info?.passportIssuePlace ?? '',
       taxId: info?.taxId ?? '',
       socialSecurityNumber: info?.socialSecurityNumber ?? '',
       drivingLicenseNumber: info?.drivingLicenseNumber ?? '',
@@ -240,11 +276,15 @@ export class EmployeeIdentityComponent implements OnInit {
       nationalId: v.nationalId || undefined,
       nationalIdType: v.nationalIdType || undefined,
       nationalIdIssueDate: v.nationalIdIssueDate || undefined,
+      nationalIdExpiryDate: v.nationalIdExpiryDate || undefined,
       nationalIdIssuePlace: v.nationalIdIssuePlace || undefined,
       residenceDate: v.residenceDate || undefined,
       residencePlace: v.residencePlace || undefined,
       residenceValidUntil: v.residenceValidUntil || undefined,
       passportNumber: v.passportNumber || undefined,
+      passportIssueDate: v.passportIssueDate || undefined,
+      passportExpiryDate: v.passportExpiryDate || undefined,
+      passportIssuePlace: v.passportIssuePlace || undefined,
       taxId: v.taxId || undefined,
       socialSecurityNumber: v.socialSecurityNumber || undefined,
       drivingLicenseNumber: v.drivingLicenseNumber || undefined,
@@ -299,6 +339,9 @@ export class EmployeeIdentityComponent implements OnInit {
     visaExpiryDate: 'visaDates',
     residenceValidUntil: 'residenceDates',
     nationalIdIssueDate: 'futureIssue',
+    nationalIdExpiryDate: 'nationalIdDates',
+    passportExpiryDate: 'passportDates',
+    passportIssueDate: 'passportFutureIssue',
   };
 
   private dateRuleOf(name: string): string | null {

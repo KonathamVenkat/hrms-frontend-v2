@@ -34,6 +34,17 @@ export interface DependantRecord extends InfoRecord {
   address?: string;
 }
 
+/** Emergency contact person (go-live list M3); at most two are active per employee. */
+export interface EmergencyContactRecord extends InfoRecord {
+  relationId: number;
+  relationName?: string;
+  relationNameAr?: string;
+  fullName: string;
+  fullNameAr?: string;
+  phone: string;
+  altPhone?: string;
+}
+
 export interface EducationRecord extends InfoRecord {
   educationLevelId?: number;
   educationLevelName?: string;

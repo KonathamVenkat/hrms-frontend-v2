@@ -1,0 +1,189 @@
+<section class="beneficiaries" aria-labelledby="beneficiaries-title">
+  <div class="section-header">
+    <div class="header-left">
+      <span class="material-icons ben-icon" aria-hidden="true">volunteer_activism</span>
+      <h2 class="section-title" id="beneficiaries-title">
+        {{ 'employee.beneficiaries.title' | translate }}
+      </h2>
+    </div>
+    @if (canEdit() && !loading() && !loadFailed()) {
+      <button type="button" class="btn-add btn-edit-shares" (click)="openEdit()">
+        <span class="material-icons" aria-hidden="true">edit</span>
+        {{ 'employee.beneficiaries.edit' | translate }}
+      </button>
+    }
+  </div>
+  <p class="ben-intro">{{ 'employee.beneficiaries.intro' | translate }}</p>
+
+  @if (successMsg()) {
+    <div class="alert alert-success" role="status">
+      <span class="material-icons" aria-hidden="true">check_circle</span>{{ successMsg() }}
+    </div>
+  }
+  @if (error() && !showModal()) {
+    <div class="alert alert-error" role="alert">
+      <span class="material-icons" aria-hidden="true">error_outline</span>{{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-wrap" role="status">
+      <div class="spinner"></div>
+      <span>{{ 'employee.info.loading' | translate }}</span>
+    </div>
+  } @else if (loadFailed()) {
+    <div class="alert alert-error" role="alert">
+      <span class="material-icons" aria-hidden="true">error_outline</span>
+      {{ 'employee.beneficiaries.loadFailed' | translate }}
+      <button type="button" class="btn-cancel btn-retry" (click)="load()">
+        {{ 'employee.info.retry' | translate }}
+      </button>
+    </div>
+  } @else if (rows().length === 0) {
+    <div class="empty-state">
+      <span class="material-icons" aria-hidden="true">volunteer_activism</span>
+      <p>{{ 'employee.beneficiaries.emptyTitle' | translate }}</p>
+      @if (canEdit()) {
+        <small>{{ 'employee.beneficiaries.emptyHint' | translate }}</small>
+      }
+    </div>
+  } @else {
+    @if (!data()?.complete) {
+      <div class="alert alert-error incomplete-warning" role="alert">
+        <span class="material-icons" aria-hidden="true">warning</span>
+        {{ 'employee.beneficiaries.incomplete' | translate: { total: data()?.totalPercent } }}
+      </div>
+    }
+    <table class="ben-table">
+      <caption class="visually-hidden">
+        {{
+          'employee.beneficiaries.title' | translate
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'employee.beneficiaries.name' | translate }}</th>
+          <th scope="col">{{ 'employee.info.fields.relationId' | translate }}</th>
+          <th scope="col" class="num">{{ 'employee.beneficiaries.share' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of rows(); track b.dependantId) {
+          <tr class="beneficiary-row">
+            <td>
+              {{ b.name }}
+              @if (!b.eligible) {
+                <span class="not-eligible">{{
+                  'employee.beneficiaries.notEligible' | translate
+                }}</span>
+              }
+            </td>
+            <td>{{ b.relationName }}</td>
+            <td class="num">{{ b.sharePercent }}%</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="2">{{ 'employee.beneficiaries.total' | translate }}</th>
+          <td class="num">{{ data()?.totalPercent }}%</td>
+        </tr>
+      </tfoot>
+    </table>
+  }
+</section>
+
+@if (showModal()) {
+  <div class="modal-backdrop">
+    @if (discard.asking()) {
+      <app-discard-changes
+        [kind]="discard.kind()"
+        (keep)="discard.keep()"
+        (discard)="closeModal()"
+      />
+    }
+    <div
+      class="modal"
+      appAccessibleDialog="ben-modal-title"
+      (dialogClosed)="requestClose()"
+      cdkTrapFocus
+      cdkTrapFocusAutoCapture
+    >
+      <div class="modal-header">
+        <h2 id="ben-modal-title" class="modal-title">
+          {{ 'employee.beneficiaries.edit' | translate }}
+        </h2>
+        <button
+          type="button"
+          class="modal-close"
+          [attr.aria-label]="'common.close' | translate"
+          (click)="requestClose()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      @if (error()) {
+        <div class="modal-alert" role="alert">
+          <span class="material-icons" aria-hidden="true">error_outline</span>{{ error() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+        <div class="modal-body">
+          @if (candidates().length === 0) {
+            <p>{{ 'employee.beneficiaries.noFamily' | translate }}</p>
+          } @else {
+            <p class="ben-intro">{{ 'employee.beneficiaries.editHint' | translate }}</p>
+            @for (c of candidates(); track c.id) {
+              <div class="share-row">
+                <label [for]="'share-' + c.id">
+                  {{ c.firstName }} {{ c.lastName }}
+                  <span class="share-relation">{{ c.relationName }}</span>
+                </label>
+                <span class="share-input">
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    [id]="'share-' + c.id"
+                    [formControlName]="'' + c.id"
+                    aria-describedby="ben-total"
+                  />
+                  <span aria-hidden="true">%</span>
+                </span>
+              </div>
+            }
+          }
+          <p id="ben-total" class="ben-total" [class.total-bad]="!totalOk()" aria-live="polite">
+            {{ 'employee.beneficiaries.totalNow' | translate: { total: total() } }}
+            @if (!totalOk()) {
+              — {{ 'employee.beneficiaries.mustBe100' | translate }}
+            }
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="requestClose()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button
+            type="submit"
+            class="btn-save"
+            [disabled]="saving() || !totalOk() || form.invalid"
+          >
+            @if (saving()) {
+              <div class="btn-spinner"></div>
+              <span>{{ 'employee.info.saving' | translate }}</span>
+            } @else {
+              <span class="material-icons" aria-hidden="true">save</span>
+              <span>{{ 'employee.beneficiaries.save' | translate }}</span>
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

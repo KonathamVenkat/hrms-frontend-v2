@@ -7,6 +7,7 @@ import { EmployeeInfoSection } from './employee-info-section';
 import {
   DEPENDANTS,
   EDUCATION,
+  EMERGENCY_CONTACTS,
   EXPERIENCE,
   REFERENCES,
   SectionConfig,
@@ -15,6 +16,7 @@ import {
 import { EmployeeInfoService } from '../../services/employee-info.service';
 import {
   DependantRecord,
+  EmergencyContactRecord,
   ExperienceRecord,
   InfoLookup,
   InfoRecord,
@@ -267,7 +269,7 @@ describe('EmployeeInfoSection', () => {
     expect(fixture).toBeDefined();
   });
 
-  it('rewrites its cards in the new words once a language\'s texts have loaded', () => {
+  it("rewrites its cards in the new words once a language's texts have loaded", () => {
     const job: ExperienceRecord = {
       id: 5,
       employeeId: 10,
@@ -277,7 +279,7 @@ describe('EmployeeInfoSection', () => {
       startDate: '2022-07-01',
     };
     const { fixture, el } = setup(EXPERIENCE, [job]);
-    expect(el.querySelector('.info-meta')?.textContent).toContain('employee.info.present');   // no texts yet
+    expect(el.querySelector('.info-meta')?.textContent).toContain('employee.info.present'); // no texts yet
 
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('ar', { employee: { info: { present: 'حتى الآن' } } });
@@ -295,7 +297,7 @@ describe('EmployeeInfoSection', () => {
     comp.onSubmit();
 
     expect(svc.add).not.toHaveBeenCalled();
-    expect(comp.getError('phone')).toBe('employee.info.errors.phone');   // not the generic "letters and underscores" text
+    expect(comp.getError('phone')).toBe('employee.info.errors.phone'); // not the generic "letters and underscores" text
     expect(comp.getError('email')).toBe('common.validation.email');
 
     comp.form().patchValue({ phone: '+211 (912) 000-000', email: 'john.deng@example.test' });
@@ -392,5 +394,53 @@ describe('EmployeeInfoSection', () => {
     click(el.querySelector('[data-testid="confirm"]'));
 
     expect(svc.activate).toHaveBeenCalledWith(10, 'dependants', 2);
+  });
+});
+
+describe('EmployeeInfoSection with a limit of active records (emergency contacts)', () => {
+  const contact = (id: number, isActive = true): EmergencyContactRecord => ({
+    id,
+    employeeId: 10,
+    isActive,
+    version: 0,
+    relationId: 1,
+    relationName: 'Spouse',
+    fullName: `Contact ${id}`,
+    phone: '0912345678',
+  });
+
+  it('allows adding while below the limit', () => {
+    const { el } = setup(EMERGENCY_CONTACTS, [contact(1)]);
+
+    const add = el.querySelector<HTMLButtonElement>('.btn-add');
+    expect(add?.disabled).toBe(false);
+    expect(el.querySelector('.limit-hint')).toBeNull();
+  });
+
+  it('disables Add and Activate at the limit, and says why next to the button', () => {
+    const { el } = setup(EMERGENCY_CONTACTS, [contact(1), contact(2), contact(3, false)]);
+
+    const add = el.querySelector<HTMLButtonElement>('.btn-add');
+    expect(add?.disabled).toBe(true);
+    const hint = el.querySelector('.limit-hint');
+    expect(hint).not.toBeNull();
+    expect(add?.getAttribute('aria-describedby')).toBe(hint?.id);
+    expect(el.querySelector<HTMLButtonElement>('[data-testid="activate"]')?.disabled).toBe(true);
+  });
+
+  it('shows the name, relation and both phones on the card', () => {
+    const { el } = setup(EMERGENCY_CONTACTS, [{ ...contact(1), altPhone: '0987654321' }]);
+
+    const card = el.querySelector('.info-card')?.textContent ?? '';
+    expect(card).toContain('Contact 1');
+    expect(card).toContain('Spouse');
+    expect(card).toContain('0912345678');
+    expect(card).toContain('0987654321');
+  });
+
+  it('has no limit for a section without one', () => {
+    const { el } = setup(DEPENDANTS, [rose, { ...rose, id: 3 }, { ...rose, id: 4 }]);
+
+    expect(el.querySelector<HTMLButtonElement>('.btn-add')?.disabled).toBe(false);
   });
 });

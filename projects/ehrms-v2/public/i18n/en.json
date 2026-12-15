@@ -325,7 +325,8 @@
       "continueTo": "Continue to {{tab}}",
       "continueBlocked": "Save the required details on this tab to continue.",
       "continueReady": "Required details saved. You can continue.",
-      "tabLocked": "Save the required details on the earlier tabs first."
+      "tabLocked": "Save the required details on the earlier tabs first.",
+      "retirementDate": "Retirement date"
     },
     "addresses": {
       "title": "Addresses",
@@ -502,7 +503,11 @@
         "workPermitExpiry": "Work Permit Expiry",
         "nationalIdType": "National ID type",
         "nationalIdIssueDate": "National ID issue date",
+        "nationalIdExpiryDate": "National ID expiry date",
         "nationalIdIssuePlace": "National ID issue place",
+        "passportIssueDate": "Passport issue date",
+        "passportExpiryDate": "Passport expiry date",
+        "passportIssuePlace": "Passport place of issue",
         "residenceDate": "Residence date",
         "residencePlace": "Place of residence",
         "residenceValidUntil": "Residence valid until"
@@ -529,6 +534,7 @@
         "workPermitNumber": "Work permit reference",
         "nationalIdType": "e.g. By birth",
         "nationalIdIssuePlace": "e.g. Omdurman",
+        "passportIssuePlace": "e.g. Juba",
         "residencePlace": "e.g. Wad Balal"
       },
       "saving": "Saving...",
@@ -539,6 +545,9 @@
         "visaDates": "The visa expiry date cannot be before its issue date.",
         "residenceDates": "The residence valid-until date cannot be before the residence date.",
         "futureIssue": "The national ID issue date cannot be in the future.",
+        "nationalIdDates": "The national ID expiry date cannot be before its issue date.",
+        "passportDates": "The passport expiry date cannot be before its issue date.",
+        "passportFutureIssue": "The passport issue date cannot be in the future.",
         "rules": {
           "IDENTITY_NOT_ACCEPTED": "These identity details could not be saved. Check the numbers or contact HR.",
           "DUPLICATE_NATIONAL_ID": "This national ID is already recorded for another employee.",
@@ -546,7 +555,10 @@
           "DUPLICATE_VISA": "This visa number is already recorded for another employee.",
           "DUPLICATE_WORK_PERMIT": "This work permit number is already recorded for another employee.",
           "VERSION_REQUIRED": "The identity details changed or were not loaded completely. Reload and try again.",
-          "conflict": "Someone else changed these identity details. Reload and try again."
+          "INVALID_PASSPORT_DATES": "The passport expiry date cannot be before its issue date.",
+          "INVALID_PASSPORT_ISSUE_DATE": "The passport issue date cannot be in the future.",
+          "conflict": "Someone else changed these identity details. Reload and try again.",
+          "INVALID_NATIONAL_ID_EXPIRY": "The national ID expiry date cannot be before its issue date."
         }
       },
       "success": {
@@ -859,7 +871,8 @@
           "LANGUAGE_LEVEL_INACTIVE": "This language level is no longer active. Choose another one.",
           "INVALID_DATE_RANGE": "The end date cannot be before the start date.",
           "DUPLICATE_LANGUAGE": "This language is already recorded for the employee. If it was deactivated, activate it instead.",
-          "RECORD_INACTIVE": "A deactivated record cannot be edited. Activate it first."
+          "RECORD_INACTIVE": "A deactivated record cannot be edited. Activate it first.",
+          "EMERGENCY_CONTACT_LIMIT": "An employee can have at most two emergency contacts. Deactivate one first."
         }
       },
       "fields": {
@@ -897,7 +910,10 @@
         "place": "Place",
         "email": "E-mail",
         "workAddress": "Work address",
-        "workPhone": "Work telephone"
+        "workPhone": "Work telephone",
+        "fullName": "Full name",
+        "fullNameAr": "Full name in Arabic",
+        "altPhone": "Second phone"
       },
       "dependants": {
         "title": "Dependants",
@@ -940,6 +956,69 @@
         "edit": "Edit reference",
         "emptyTitle": "No references recorded",
         "emptyHint": "Add people who can vouch for the employee."
+      },
+      "emergencyContacts": {
+        "title": "Emergency contacts",
+        "add": "Add emergency contact",
+        "edit": "Edit emergency contact",
+        "emptyTitle": "No emergency contacts recorded",
+        "emptyHint": "Add up to two people to call in an emergency.",
+        "limitHint": "Two emergency contacts are recorded, the most allowed. Deactivate one to add another."
+      }
+    },
+    "beneficiaries": {
+      "title": "Beneficiaries",
+      "intro": "Who receives end-of-service and death benefits, and in what share. Chosen from the family records.",
+      "edit": "Edit shares",
+      "save": "Save shares",
+      "saved": "The beneficiaries were saved.",
+      "loadFailed": "Could not load the beneficiaries. Check your connection and try again.",
+      "emptyTitle": "No beneficiaries recorded",
+      "emptyHint": "Add the family first, then choose who receives which share.",
+      "incomplete": "The shares add up to {{total}}% or include someone no longer active or living. HR must correct them to exactly 100%.",
+      "notEligible": "No longer eligible",
+      "name": "Name",
+      "share": "Share",
+      "total": "Total",
+      "totalNow": "Total: {{total}}%",
+      "mustBe100": "must be exactly 100%",
+      "editHint": "Enter a percentage for each person who should receive a share. Leave the others empty. Leave all empty to remove every beneficiary.",
+      "noFamily": "No active, living family members are recorded. Add them on this tab first.",
+      "errors": {
+        "rules": {
+          "BENEFICIARY_SHARES_TOTAL": "The shares must add up to exactly 100%.",
+          "BENEFICIARY_NOT_ELIGIBLE": "Only an active, living family member can be a beneficiary. Reload and try again.",
+          "BENEFICIARY_DUPLICATE": "The same family member is listed twice."
+        }
+      }
+    },
+    "exit": {
+      "title": "Exit details",
+      "edit": "Record exit details",
+      "save": "Save exit details",
+      "saved": "The exit details were saved.",
+      "loadFailed": "Could not load the exit details. Check your connection and try again.",
+      "emptyTitle": "No exit recorded",
+      "lastWorkingDate": "Last working day",
+      "exitDate": "Exit date",
+      "exitReason": "Reason for leaving",
+      "clearanceStatus": "Clearance",
+      "clearanceAuto": "Pending once an exit date is set",
+      "eligibleForRehire": "Eligible for rehire",
+      "rehireYes": "Yes",
+      "rehireNo": "No",
+      "rehireUndecided": "Not decided",
+      "reasonHint": "Seen by HR staff only. Up to 500 characters.",
+      "clearance": {
+        "PENDING": "Pending",
+        "CLEARED": "Cleared"
+      },
+      "errors": {
+        "datesOrder": "The last working day cannot be after the exit date.",
+        "rules": {
+          "EXIT_BEFORE_HIRE": "The exit dates cannot be before the hire date.",
+          "EXIT_DATES_ORDER": "The last working day cannot be after the exit date."
+        }
       }
     }
   },
@@ -1070,6 +1149,26 @@
     },
     "system": {
       "hint": "Use the Admin Config menu in the sidebar to manage master data."
+    },
+    "expiring": {
+      "title": "Expiring soon",
+      "loadFailed": "Could not load the expiring documents. Check your connection and try again.",
+      "empty": "Nothing expires in the next 60 days.",
+      "employee": "Employee",
+      "document": "Document",
+      "expires": "Expires",
+      "status": "Status",
+      "inDays": "In {{days}} days",
+      "expiredAgo": "Expired {{days}} days ago",
+      "pages": "Expiring documents pages",
+      "types": {
+        "NATIONAL_ID": "National ID",
+        "PASSPORT": "Passport",
+        "VISA": "Visa",
+        "WORK_PERMIT": "Work permit",
+        "RESIDENCE": "Residence",
+        "CONTRACT": "Contract"
+      }
     }
   },
   "leave": {
@@ -2761,6 +2860,16 @@
       "monthlyAmount": "Monthly amount (SSP)",
       "monthlyAmountHint": "A new amount applies to salaries assigned from now on; saved salaries keep theirs.",
       "monthlyAmountMin": "Enter an amount greater than zero."
+    },
+    "employmentPolicy": {
+      "title": "Employment policy",
+      "intro": "The retirement age sets each employee's retirement date: date of birth plus this age.",
+      "retirementAge": "Retirement age (years)",
+      "hint": "Between 50 and 75. A change applies to every employee at once.",
+      "range": "Enter a whole number from 50 to 75.",
+      "save": "Save",
+      "saved": "The retirement age was saved.",
+      "loadFailed": "Could not load the employment policy. Check your connection and try again."
     }
   },
   "recruitment": {

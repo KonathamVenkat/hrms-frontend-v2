@@ -1,0 +1,91 @@
+.beneficiaries {
+  margin-block-start: var(--space-6, 24px);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+
+.ben-intro {
+  margin-block: 0 var(--space-3, 12px);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ben-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.ben-table th,
+.ben-table td {
+  padding: var(--space-2, 8px) var(--space-3, 12px);
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+  text-align: start;
+}
+
+.ben-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ben-table tfoot th,
+.ben-table tfoot td {
+  font-weight: 600;
+  border-block-end: none;
+}
+
+.not-eligible {
+  margin-inline-start: var(--space-2, 8px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  padding-block: var(--space-2, 8px);
+}
+
+.share-relation {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.share-input {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+}
+
+.share-input input {
+  inline-size: 7rem;
+  min-block-size: 44px;
+  text-align: end;
+}
+
+.ben-total {
+  margin-block-start: var(--space-3, 12px);
+  font-weight: 600;
+}
+
+.ben-total.total-bad {
+  color: var(--mat-sys-error);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

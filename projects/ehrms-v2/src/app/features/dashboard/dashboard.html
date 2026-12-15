@@ -76,6 +76,12 @@
           </ul>
         </section>
       }
+      <!-- Below the summary and loaded on its own, so a slow list never holds up the cards above. -->
+      @defer (on viewport) {
+        <app-expiring-documents />
+      } @placeholder {
+        <div class="expiring-placeholder" aria-hidden="true"></div>
+      }
     } @else if (isSystemAdmin()) {
       <!-- ── System administrator: no employee record ──── -->
       <p class="dashboard-status">{{ 'dashboard.system.hint' | translate }}</p>
@@ -85,6 +91,7 @@
         <mat-card appearance="outlined" aria-labelledby="dash-attendance">
           <mat-card-header>
             <mat-card-title id="dash-attendance">
+              <mat-icon class="title-icon" aria-hidden="true">fingerprint</mat-icon>
               {{ 'dashboard.employee.attendanceTitle' | translate }}
             </mat-card-title>
           </mat-card-header>
@@ -103,6 +110,7 @@
         <mat-card appearance="outlined" aria-labelledby="dash-balances">
           <mat-card-header>
             <mat-card-title id="dash-balances">
+              <mat-icon class="title-icon" aria-hidden="true">event_available</mat-icon>
               {{ 'dashboard.employee.balancesTitle' | translate }}
             </mat-card-title>
           </mat-card-header>
@@ -130,6 +138,7 @@
         <mat-card appearance="outlined" aria-labelledby="dash-holidays">
           <mat-card-header>
             <mat-card-title id="dash-holidays">
+              <mat-icon class="title-icon" aria-hidden="true">celebration</mat-icon>
               {{ 'dashboard.employee.holidaysTitle' | translate }}
             </mat-card-title>
           </mat-card-header>

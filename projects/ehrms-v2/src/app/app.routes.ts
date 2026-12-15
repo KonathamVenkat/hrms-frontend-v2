@@ -190,6 +190,16 @@ export const routes: Routes = [
             title: 'Audit Trail · EHRMS',
           },
           {
+            // Retirement age (go-live list M6). The API refuses changes from anyone but HR_ADMIN.
+            path: 'employment-policy',
+            canActivate: [roleGuard('HR_ADMIN')],
+            loadComponent: () =>
+              import('./features/admin/employment-policy/employment-policy').then(
+                (m) => m.EmploymentPolicyPage,
+              ),
+            title: 'Employment Policy · EHRMS',
+          },
+          {
             path: '',
             redirectTo: 'leave-types',
             pathMatch: 'full',
