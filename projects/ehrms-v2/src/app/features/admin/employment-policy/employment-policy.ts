@@ -23,6 +23,7 @@ import { EmploymentPolicy, EmploymentPolicyService } from './employment-policy.s
   templateUrl: './employment-policy.html',
   styleUrl: './employment-policy.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
 export class EmploymentPolicyPage implements OnInit {
   private readonly svc = inject(EmploymentPolicyService);
@@ -89,6 +90,15 @@ export class EmploymentPolicyPage implements OnInit {
             }),
           ),
       });
+  }
+
+  /** A successful save resets the form, so only an unsaved edit counts. */
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  onBeforeUnload(event: Event): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   private show(p: EmploymentPolicy): void {

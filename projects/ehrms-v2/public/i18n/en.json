@@ -974,7 +974,7 @@
       "saved": "The beneficiaries were saved.",
       "loadFailed": "Could not load the beneficiaries. Check your connection and try again.",
       "emptyTitle": "No beneficiaries recorded",
-      "emptyHint": "Add the family first, then choose who receives which share.",
+      "emptyHint": "Use Edit shares to choose who receives which share. Only family members recorded on this tab can be chosen.",
       "incomplete": "The shares add up to {{total}}% or include someone no longer active or living. HR must correct them to exactly 100%.",
       "notEligible": "No longer eligible",
       "name": "Name",

@@ -974,7 +974,7 @@
       "saved": "Les bénéficiaires ont été enregistrés.",
       "loadFailed": "Impossible de charger les bénéficiaires. Vérifiez votre connexion et réessayez.",
       "emptyTitle": "Aucun bénéficiaire enregistré",
-      "emptyHint": "Ajoutez d'abord la famille, puis choisissez qui reçoit quelle part.",
+      "emptyHint": "Utilisez Modifier les parts pour choisir qui reçoit quelle part. Seuls les membres de la famille enregistrés dans cet onglet peuvent être choisis.",
       "incomplete": "Les parts totalisent {{total}} % ou incluent une personne qui n'est plus active ou en vie. Les RH doivent les corriger à exactement 100 %.",
       "notEligible": "N'est plus éligible",
       "name": "Nom",

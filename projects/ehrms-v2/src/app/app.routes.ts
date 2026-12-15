@@ -193,6 +193,7 @@ export const routes: Routes = [
             // Retirement age (go-live list M6). The API refuses changes from anyone but HR_ADMIN.
             path: 'employment-policy',
             canActivate: [roleGuard('HR_ADMIN')],
+            canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import('./features/admin/employment-policy/employment-policy').then(
                 (m) => m.EmploymentPolicyPage,

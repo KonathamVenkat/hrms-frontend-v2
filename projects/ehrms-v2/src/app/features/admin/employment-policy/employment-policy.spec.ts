@@ -66,6 +66,21 @@ describe('EmploymentPolicyPage', () => {
     expect(comp.form.pristine).toBe(true);
   });
 
+  it('reports unsaved changes after an edit, and none once saved', () => {
+    const { comp } = setup();
+    expect(comp.hasUnsavedChanges()).toBe(false);
+
+    comp.form.controls.retirementAge.setValue(65);
+    comp.form.markAsDirty();
+    expect(comp.hasUnsavedChanges()).toBe(true);
+    const unload = new Event('beforeunload', { cancelable: true });
+    comp.onBeforeUnload(unload);
+    expect(unload.defaultPrevented).toBe(true);
+
+    comp.onSave();
+    expect(comp.hasUnsavedChanges()).toBe(false);
+  });
+
   it('shows an error with a retry when loading fails', () => {
     const get = vi.fn(() => throwError(() => new HttpErrorResponse({ status: 500 })));
     const { el } = setup({ get });
