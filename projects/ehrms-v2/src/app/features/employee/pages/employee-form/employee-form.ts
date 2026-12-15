@@ -28,7 +28,7 @@ import { InfoLookup } from '../../models/employee-info.model';
 import { LookupOption } from '../../utils/lookup-options';
 import { Auth } from '../../../../core/auth/auth';
 import { LanguageService } from '../../../../core/services/language.service';
-import { getHttpErrorMessage } from '../../../../core/utils/http-error-message';
+import { getHttpErrorMessage, ruleMessage } from '../../../../core/utils/http-error-message';
 import {
   NEW_PASSWORD_VALIDATORS,
   PASSWORD_MIN_LENGTH,
@@ -182,7 +182,8 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
   readonly employedStatuses = ['ACTIVE', 'PROBATION', 'NOTICE_PERIOD', 'ON_HOLD'];
   // A brand-new employee can only start as PROBATION or ACTIVE.
   readonly creatableStatuses = ['PROBATION', 'ACTIVE'];
-  readonly roles = ['HR_ADMIN', 'HR_MANAGER', 'EMPLOYEE', 'CEO'];
+  // GENERAL_MANAGER and CEO: one active holder each (the server refuses a second one).
+  readonly roles = ['HR_ADMIN', 'HR_MANAGER', 'EMPLOYEE', 'GENERAL_MANAGER', 'CEO'];
 
   get statusOptions(): string[] {
     if (!this.isEdit()) return this.creatableStatuses;
@@ -568,10 +569,11 @@ export class EmployeeForm implements OnInit, HasUnsavedChanges {
   private handleError(err: unknown): void {
     const message = (err as { error?: { message?: string } } | null)?.error?.message;
     this.error.set(
-      getHttpErrorMessage(this.translate, err, {
-        409: message || this.translate.instant('employee.form.errors.duplicateEmailOrUsername'),
-        404: this.translate.instant('employee.form.errors.notFound'),
-      }),
+      ruleMessage(this.translate, err, 'employee.form.errors.rules') ??
+        getHttpErrorMessage(this.translate, err, {
+          409: message || this.translate.instant('employee.form.errors.duplicateEmailOrUsername'),
+          404: this.translate.instant('employee.form.errors.notFound'),
+        }),
     );
   }
 

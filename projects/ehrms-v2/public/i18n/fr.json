@@ -227,6 +227,9 @@
       "createButton": "Créer l'employé",
       "updateButton": "Mettre à jour l'employé",
       "errors": {
+        "rules": {
+          "ROLE_ALREADY_HELD": "Un autre employé actif a déjà ce rôle. Changez d'abord le rôle de cet employé ou désactivez-le."
+        },
         "hireBeforeBirth": "La date d'embauche ne peut pas être antérieure à la date de naissance",
         "probationBeforeHire": "La fin de la période d'essai doit être après la date d'embauche",
         "confirmationBeforeProbation": "La date de confirmation doit être après la fin de la période d'essai",

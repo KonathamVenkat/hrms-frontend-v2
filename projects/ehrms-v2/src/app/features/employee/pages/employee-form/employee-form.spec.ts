@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { EmployeeForm } from './employee-form';
@@ -120,5 +121,30 @@ describe('EmployeeForm field rules', () => {
     expect(age('2008-09-02')).toBe(true); // a day short of 18
     expect(age('1955-09-02')).toBeNull(); // 70
     expect(age('1955-09-01')).toBe(true); // 71
+  });
+});
+
+describe('EmployeeForm roles', () => {
+  it('offers General Manager and CEO besides the HR and employee roles', () => {
+    expect(setup().roles).toEqual(['HR_ADMIN', 'HR_MANAGER', 'EMPLOYEE', 'GENERAL_MANAGER', 'CEO']);
+  });
+
+  it('shows its own text when the General Manager or CEO role is already held', () => {
+    const component = setup();
+    TestBed.inject(TranslateService).setTranslation('en', {
+      employee: {
+        form: { errors: { rules: { ROLE_ALREADY_HELD: 'Someone else already has this role.' } } },
+      },
+    });
+    TestBed.inject(TranslateService).use('en');
+
+    component['handleError'](
+      new HttpErrorResponse({
+        status: 409,
+        error: { message: 'raw server text', errors: { ruleCode: 'ROLE_ALREADY_HELD' } },
+      }),
+    );
+
+    expect(component.error()).toBe('Someone else already has this role.');
   });
 });

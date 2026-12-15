@@ -227,6 +227,9 @@
       "createButton": "Create Employee",
       "updateButton": "Update Employee",
       "errors": {
+        "rules": {
+          "ROLE_ALREADY_HELD": "Another active employee already has this role. Change that employee's role, or deactivate them, first."
+        },
         "hireBeforeBirth": "Hire date cannot be before date of birth",
         "probationBeforeHire": "Probation end date must be after hire date",
         "confirmationBeforeProbation": "Confirmation date must be after probation end date",
